@@ -135,47 +135,38 @@ export default function StudyMode({
               }`}
             >
               <div className="grid gap-4 md:grid-cols-12 md:items-center">
-                {/* English Word + Bengali Pronunciation + Audio */}
-                <div className="flex items-start gap-3 md:col-span-4">
-                  <span className="font-en mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                {/* English Word + Audio */}
+                <div className="flex items-center gap-3 md:col-span-4">
+                  <span className="font-en flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {index + 1}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3
-                        className={`font-en text-xl font-extrabold text-slate-900 dark:text-white ${
-                          blurEn ? 'recall-mask' : 'recall-revealed'
-                        }`}
-                      >
-                        {word.english}
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={(e) => handleSpeak(e, word.english, word.id)}
-                        title="Listen pronunciation"
-                        className={`fluid-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-                          speakingId === word.id
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900'
-                        }`}
-                      >
-                        <Volume2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                    <p
-                      className={`font-bn mt-1 inline-block rounded-md bg-indigo-50/80 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 ${
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <h3
+                      className={`font-en text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[26px] dark:text-white ${
                         blurEn ? 'recall-mask' : 'recall-revealed'
                       }`}
                     >
-                      {isBn ? `উচ্চারণ: ${word.pronunciationBn}` : `Pronunciation: ${word.pronunciationBn}`}
-                    </p>
+                      {word.english}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={(e) => handleSpeak(e, word.english, word.id)}
+                      title="Listen pronunciation"
+                      className={`fluid-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                        speakingId === word.id
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900'
+                      }`}
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
 
                 {/* Bengali Meanings + Bangla Audio */}
                 <div className="md:col-span-4">
-                  <div className="mb-1 flex items-center gap-2">
-                    <p className={`${isBn ? 'font-bn' : 'font-en'} text-[11px] font-semibold tracking-wide text-slate-400 uppercase`}>
+                  <div className="mb-1.5 flex items-center gap-2">
+                    <p className={`${isBn ? 'font-bn' : 'font-en'} text-xs font-semibold tracking-wide text-slate-400 uppercase`}>
                       {isBn ? 'বাংলা অর্থ' : 'Bangla Meaning'}
                     </p>
                     <button
@@ -188,7 +179,7 @@ export default function StudyMode({
                           : 'text-teal-600 hover:bg-teal-50 dark:text-teal-400 dark:hover:bg-teal-950'
                       }`}
                     >
-                      <Volume2 className="h-3.5 w-3.5" />
+                      <Volume2 className="h-4 w-4" />
                     </button>
                   </div>
                   <div
@@ -199,7 +190,7 @@ export default function StudyMode({
                     {word.meanings.map((meaning, idx) => (
                       <span
                         key={idx}
-                        className="font-bn rounded-lg border border-teal-200/80 bg-teal-50/70 px-2.5 py-1 text-sm font-semibold text-teal-800 dark:border-teal-900/70 dark:bg-teal-950/50 dark:text-teal-300"
+                        className="font-bn rounded-lg border border-teal-200/80 bg-teal-50/70 px-3 py-1 text-sm font-semibold text-teal-800 sm:text-base dark:border-teal-900/70 dark:bg-teal-950/50 dark:text-teal-300"
                       >
                         {meaning}
                       </span>
@@ -208,10 +199,10 @@ export default function StudyMode({
                 </div>
 
                 {/* Example Sentence (EN + BN Audio) */}
-                <div className="rounded-xl bg-slate-50 p-3 md:col-span-4 dark:bg-slate-800/60">
+                <div className="rounded-xl bg-slate-50 p-3.5 md:col-span-4 dark:bg-slate-800/60">
                   <div className="flex items-start justify-between gap-2">
                     <p
-                      className={`font-en text-xs leading-relaxed font-semibold text-slate-800 dark:text-slate-200 ${
+                      className={`font-en text-sm leading-relaxed font-semibold text-slate-800 dark:text-slate-200 ${
                         blurEn ? 'recall-mask' : 'recall-revealed'
                       }`}
                     >
@@ -221,18 +212,18 @@ export default function StudyMode({
                       type="button"
                       onClick={(e) => handleSpeak(e, word.exampleEn, `${word.id}-ex`, 'en')}
                       title="Listen English sentence"
-                      className={`shrink-0 rounded-md p-1 transition-colors ${
+                      className={`shrink-0 rounded-md p-1.5 transition-colors ${
                         speakingId === `${word.id}-ex`
                           ? 'bg-indigo-600 text-white'
                           : 'text-slate-400 hover:bg-slate-200 hover:text-indigo-600 dark:hover:bg-slate-700'
                       }`}
                     >
-                      <Volume2 className="h-3.5 w-3.5" />
+                      <Volume2 className="h-4 w-4" />
                     </button>
                   </div>
-                  <div className="mt-1.5 flex items-start justify-between gap-2">
+                  <div className="mt-2 flex items-start justify-between gap-2">
                     <p
-                      className={`font-bn text-xs leading-relaxed text-slate-600 dark:text-slate-400 ${
+                      className={`font-bn text-sm leading-relaxed text-slate-600 dark:text-slate-300 ${
                         blurBn ? 'recall-mask' : 'recall-revealed'
                       }`}
                     >
@@ -242,13 +233,13 @@ export default function StudyMode({
                       type="button"
                       onClick={(e) => handleSpeak(e, word.exampleBn, `${word.id}-ex-bn`, 'bn')}
                       title={isBn ? 'বাংলা বাক্য শুনুন' : 'Listen Bangla sentence'}
-                      className={`shrink-0 rounded-md p-1 transition-colors ${
+                      className={`shrink-0 rounded-md p-1.5 transition-colors ${
                         speakingId === `${word.id}-ex-bn`
                           ? 'bg-teal-600 text-white'
                           : 'text-teal-600/80 hover:bg-teal-100 hover:text-teal-700 dark:text-teal-400 dark:hover:bg-slate-700'
                       }`}
                     >
-                      <Volume2 className="h-3.5 w-3.5" />
+                      <Volume2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>

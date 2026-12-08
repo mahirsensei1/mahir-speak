@@ -78,16 +78,41 @@ export async function speakEnglish(text, { rate = 0.9, onStart, onEnd } = {}) {
 
 /**
  * Natural Bengali Voiceover:
- * Speaks Bengali meanings and example sentences using the clearest natural Bengali voice (bn-BD / bn-IN).
+ * Uses natural Bengali TTS audio first (works reliably on all Windows/Mac/Mobile browsers),
+ * and falls back to browser Web Speech API if offline or blocked.
  */
-export function speakBangla(text, { rate = 0.94, onStart, onEnd } = {}) {
-  if (typeof window === 'undefined') {
+export async function speakBangla(text, { rate = 0.96, onStart, onEnd } = {}) {
+  if (typeof window === 'undefined' || !text?.trim()) {
     onEnd?.();
     return false;
   }
 
   stopAllPlayback();
-  return speakWithWebSpeech(text, { lang: 'bn-BD', rate, pitch: 1.02, onStart, onEnd });
+
+  const cleanText = text.trim().slice(0, 190);
+  const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=bn&client=tw-ob&q=${encodeURIComponent(
+    cleanText
+  )}`;
+
+  try {
+    const audio = new Audio(ttsUrl);
+    audio.playbackRate = rate;
+    currentAudio = audio;
+    audio.onplay = () => onStart?.();
+    audio.onended = () => {
+      currentAudio = null;
+      onEnd?.();
+    };
+    audio.onerror = () => {
+      currentAudio = null;
+      speakWithWebSpeech(text, { lang: 'bn-BD', rate: 0.94, pitch: 1.02, onStart, onEnd });
+    };
+    await audio.play();
+    return true;
+  } catch {
+    currentAudio = null;
+    return speakWithWebSpeech(text, { lang: 'bn-BD', rate: 0.94, pitch: 1.02, onStart, onEnd });
+  }
 }
 
 function pickBestVoice(voices, targetLang) {
