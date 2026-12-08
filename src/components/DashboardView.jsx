@@ -11,7 +11,7 @@ import {
   Users,
   Medal,
 } from 'lucide-react';
-import { WEEK_1_DATA } from '../data/curriculum';
+import { getWeekData } from '../data/curriculum';
 import { formatCooldown } from '../hooks/useAppState';
 import { playClickPopSound } from '../utils/uiSounds';
 import { fetchCommunityStats, isFirebaseConfigured } from '../firebase';
@@ -27,6 +27,8 @@ export default function DashboardView({
   lang,
   onSetLang,
   user,
+  weekNumber = 1,
+  onChangeWeek,
   progress,
   isDayCompleted,
   isDayUnlocked,
@@ -37,14 +39,16 @@ export default function DashboardView({
   onViewRoadmap,
 }) {
   const isBn = lang === 'bn';
-  const completedDaysCount = WEEK_1_DATA.days.filter((d) =>
-    isDayCompleted(1, d.dayNumber)
+  const weekData = getWeekData(weekNumber) || getWeekData(1);
+  const completedDaysCount = weekData.days.filter((d) =>
+    isDayCompleted(weekNumber, d.dayNumber)
   ).length;
-  const wordsLearned = completedDaysCount * 10;
-  const weeklyExamResult = progress.weeklyExams?.w1;
+  const totalCompletedDays = Object.keys(progress.completedDays || {}).length;
+  const wordsLearned = totalCompletedDays * 10;
+  const weeklyExamResult = progress.weeklyExams?.[`w${weekNumber}`];
 
-  const examCooldownMs = getRemainingCooldownMs(1, 7);
-  const examUnlocked = isWeeklyExamUnlocked(1);
+  const examCooldownMs = getRemainingCooldownMs(weekNumber, 7);
+  const examUnlocked = isWeeklyExamUnlocked(weekNumber);
 
   const userName = user?.displayName || (isBn ? 'আপনি (Learner)' : 'You (Learner)');
   const userExamScore = weeklyExamResult?.score || 0;
@@ -83,8 +87,23 @@ export default function DashboardView({
         <div className="flex items-center gap-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
           <span className={`${isBn ? 'font-bn' : 'font-en'} text-sm font-bold text-slate-800 dark:text-slate-100`}>
-            {isBn ? 'আমার শেখার ড্যাশবোর্ড • সপ্তাহ ১' : 'My Learning Dashboard • Week 1'}
+            {isBn ? `আমার শেখার ড্যাশবোর্ড • সপ্তাহ ${weekNumber}` : `My Learning Dashboard • Week ${weekNumber}`}
           </span>
+          <select
+            aria-label="Select Week"
+            value={weekNumber}
+            onChange={(e) => {
+              playClickPopSound();
+              onChangeWeek(Number(e.target.value));
+            }}
+            className="font-en rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            {Array.from({ length: 52 }, (_, i) => i + 1).map((w) => (
+              <option key={w} value={w}>
+                {isBn ? `সপ্তাহ ${w}` : `Week ${w}`}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="flex items-center gap-2">
@@ -127,12 +146,12 @@ export default function DashboardView({
         <div className="fluid-card rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className={`${isBn ? 'font-bn' : 'font-en'} text-sm font-medium text-slate-500 dark:text-slate-400`}>
-              {isBn ? 'শেখা শব্দ (সপ্তাহ ১)' : 'Words Learned'}
+              {isBn ? 'মোট শেখা শব্দ (১ম বছর)' : 'Total Words Learned'}
             </span>
             <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
           </div>
           <p className="font-en mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
-            {wordsLearned} <span className="text-base font-semibold text-slate-400">/ 60</span>
+            {wordsLearned} <span className="text-base font-semibold text-slate-400">/ 3,120</span>
           </p>
         </div>
 
@@ -185,30 +204,32 @@ export default function DashboardView({
         </button>
       </div>
 
-      {/* Week 1 Header */}
+      {/* Week Header */}
       <div className="mb-6">
         <span className="font-en inline-block rounded-md bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-          WEEK 1 • EASY START
+          WEEK {weekNumber} • YEAR 1 (52 WEEKS READY)
         </span>
         <h1 className={`${isBn ? 'font-bn' : 'font-en'} mt-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white`}>
-          {isBn ? WEEK_1_DATA.titleBn : WEEK_1_DATA.titleEn}
+          {isBn ? weekData.titleBn : weekData.titleEn}
         </h1>
         <p className={`${isBn ? 'font-bn' : 'font-en'} mt-1 text-sm text-slate-600 dark:text-slate-400`}>
           {isBn
-            ? WEEK_1_DATA.descriptionBn
+            ? weekData.descriptionBn
             : 'Just 10 easy words every day. Pass the 50-question practice to unlock the next day!'}
         </p>
       </div>
 
       {/* Days 1-6 Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {WEEK_1_DATA.days.map((day) => {
-          const completed = isDayCompleted(1, day.dayNumber);
-          const unlocked = isDayUnlocked(1, day.dayNumber);
-          const cooldownMs = getRemainingCooldownMs(1, day.dayNumber);
+        {weekData.days.map((day) => {
+          const completed = isDayCompleted(weekNumber, day.dayNumber);
+          const unlocked = isDayUnlocked(weekNumber, day.dayNumber);
+          const cooldownMs = getRemainingCooldownMs(weekNumber, day.dayNumber);
           const prevCompleted =
-            day.dayNumber === 1 || isDayCompleted(1, day.dayNumber - 1);
-          const dayStats = progress.completedDays?.[`w1-d${day.dayNumber}`];
+            day.dayNumber === 1
+              ? weekNumber === 1 || isDayCompleted(weekNumber - 1, 6)
+              : isDayCompleted(weekNumber, day.dayNumber - 1);
+          const dayStats = progress.completedDays?.[`w${weekNumber}-d${day.dayNumber}`];
 
           return (
             <div
@@ -304,9 +325,13 @@ export default function DashboardView({
                 ) : (
                   <div className={`${isBn ? 'font-bn' : 'font-en'} flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 py-2.5 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400`}>
                     <Lock className="h-3.5 w-3.5" />
-                    {isBn
-                      ? `আগে দিন ${day.dayNumber - 1} শেষ করো`
-                      : `Finish Day ${day.dayNumber - 1} first`}
+                    {day.dayNumber === 1 && weekNumber > 1
+                      ? isBn
+                        ? `আগে সপ্তাহ ${weekNumber - 1}-এর দিন ৬ শেষ করো`
+                        : `Finish Week ${weekNumber - 1} Day 6 first`
+                      : isBn
+                        ? `আগে দিন ${day.dayNumber - 1} শেষ করো`
+                        : `Finish Day ${day.dayNumber - 1} first`}
                   </div>
                 )}
               </div>

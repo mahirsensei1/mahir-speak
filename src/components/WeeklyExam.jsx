@@ -11,7 +11,6 @@ import {
   Award,
   Sparkles,
 } from 'lucide-react';
-import { WEEK_1_DATA } from '../data/curriculum';
 import { validateDrillAnswer } from '../utils/drillGenerator';
 import { speakEnglish } from '../utils/speech';
 import { playClickPopSound } from '../utils/uiSounds';
@@ -24,8 +23,8 @@ function formatTimer(sec) {
   return `${m}:${s}`;
 }
 
-function buildPart1VocabQuestions() {
-  const allWords = WEEK_1_DATA.days.flatMap((d) => d.words);
+function buildPart1VocabQuestions(days) {
+  const allWords = days.flatMap((d) => d.words);
   const shuffled = [...allWords].sort(() => Math.random() - 0.5);
   const enToBnWords = shuffled.slice(0, 15);
   const bnToEnWords = shuffled.slice(15, 30);
@@ -61,14 +60,18 @@ function checkSentenceKeywordMatch(userAnswer, keywords) {
 export default function WeeklyExam({
   lang,
   user,
-  examData,
+  weekData,
   existingResult,
   onBack,
   onSaveResult,
 }) {
   const isBn = lang === 'bn';
+  const examData = weekData.weeklyExam;
 
-  const part1Questions = useMemo(() => buildPart1VocabQuestions(), []);
+  const part1Questions = useMemo(
+    () => buildPart1VocabQuestions(weekData.days),
+    [weekData.days]
+  );
   const part2Questions = useMemo(
     () => [
       ...examData.partB.slice(0, 5).map((q, idx) => ({
@@ -221,7 +224,7 @@ export default function WeeklyExam({
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-xs">
                 <Award className="h-4 w-4 text-amber-300" />
-                <span className="font-en">MAHIR SPEAK • WEEK 1 RESULT CARD</span>
+                <span className="font-en">MAHIR SPEAK • WEEK {weekData.weekNumber} RESULT CARD</span>
               </div>
               <h1 className={`${isBn ? 'font-bn' : 'font-en'} text-2xl font-extrabold sm:text-3xl`}>
                 {user?.displayName || (isBn ? 'মাহির স্পিক লার্নার' : 'Mahir Speak Learner')}

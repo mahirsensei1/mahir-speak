@@ -154,8 +154,20 @@ export function useAppState() {
 
   const isDayUnlocked = useCallback(
     (weekNumber, dayNumber) => {
-      if (weekNumber !== 1) return false;
-      if (dayNumber === 1) return true;
+      if (weekNumber < 1 || weekNumber > 52) return false;
+      if (weekNumber === 1 && dayNumber === 1) return true;
+
+      if (dayNumber === 1) {
+        // Week W > 1 Day 1 unlocks once Week W-1 Day 6 is completed and its 24h lock passes
+        const prevWeekCompleted = Boolean(
+          progress.completedDays?.[dayKey(weekNumber - 1, 6)]
+        );
+        if (!prevWeekCompleted) return false;
+        const unlockTs = progress.nextUnlockAt?.[dayKey(weekNumber, 1)];
+        if (!unlockTs) return true;
+        return now >= unlockTs;
+      }
+
       const prevCompleted = Boolean(progress.completedDays?.[dayKey(weekNumber, dayNumber - 1)]);
       if (!prevCompleted) return false;
       const unlockTs = progress.nextUnlockAt?.[dayKey(weekNumber, dayNumber)];
@@ -167,7 +179,7 @@ export function useAppState() {
 
   const isWeeklyExamUnlocked = useCallback(
     (weekNumber) => {
-      if (weekNumber !== 1) return false;
+      if (weekNumber < 1 || weekNumber > 52) return false;
       for (let d = 1; d <= 6; d++) {
         if (!progress.completedDays?.[dayKey(weekNumber, d)]) return false;
       }
@@ -190,6 +202,9 @@ export function useAppState() {
         const nextUnlockMap = { ...prev.nextUnlockAt };
         if (!alreadyCompleted && dayNumber <= 6) {
           nextUnlockMap[nextKey] = completedAt + COOLDOWN_MS;
+          if (dayNumber === 6 && weekNumber < 52) {
+            nextUnlockMap[dayKey(weekNumber + 1, 1)] = completedAt + COOLDOWN_MS;
+          }
         }
 
         const updated = {

@@ -9,7 +9,7 @@ import WeeklyExam from './components/WeeklyExam';
 import AboutCreator from './components/AboutCreator';
 import Footer from './components/Footer';
 import SupportModal from './components/SupportModal';
-import { WEEK_1_DATA } from './data/curriculum';
+import { getWeekData } from './data/curriculum';
 import { useAppState } from './hooks/useAppState';
 
 export default function App() {
@@ -32,15 +32,15 @@ export default function App() {
   } = useAppState();
 
   const [activeView, setActiveView] = useState('landing');
+  const [activeWeekNumber, setActiveWeekNumber] = useState(1);
   const [activeDayNumber, setActiveDayNumber] = useState(1);
   const [supportOpen, setSupportOpen] = useState(false);
 
-  const completedDaysCount = WEEK_1_DATA.days.filter((d) =>
-    isDayCompleted(1, d.dayNumber)
-  ).length;
+  const completedDaysCount = Object.keys(progress.completedDays || {}).length;
+  const activeWeekData = getWeekData(activeWeekNumber) || getWeekData(1);
 
   const activeDayData =
-    WEEK_1_DATA.days.find((d) => d.dayNumber === activeDayNumber) || WEEK_1_DATA.days[0];
+    activeWeekData.days.find((d) => d.dayNumber === activeDayNumber) || activeWeekData.days[0];
 
   const handleOpenDay = (dayNumber) => {
     setActiveDayNumber(dayNumber);
@@ -81,6 +81,8 @@ export default function App() {
             lang={lang}
             onSetLang={setLang}
             user={user}
+            weekNumber={activeWeekNumber}
+            onChangeWeek={setActiveWeekNumber}
             progress={progress}
             isDayCompleted={isDayCompleted}
             isDayUnlocked={isDayUnlocked}
@@ -96,7 +98,11 @@ export default function App() {
           <RoadmapView
             lang={lang}
             completedDaysCount={completedDaysCount}
-            onOpenWeek1={() => setActiveView('dashboard')}
+            onSelectWeek={(weekNum) => {
+              setActiveWeekNumber(weekNum);
+              setActiveView('dashboard');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             onBack={() => setActiveView('dashboard')}
           />
         )}
@@ -118,7 +124,7 @@ export default function App() {
             lang={lang}
             dayData={activeDayData}
             onBackToStudy={() => setActiveView('study')}
-            onCompleteDay={(dayNum, score) => completeDay(1, dayNum, score, 50)}
+            onCompleteDay={(dayNum, score) => completeDay(activeWeekNumber, dayNum, score, 50)}
             onGoDashboard={() => setActiveView('dashboard')}
           />
         )}
@@ -127,10 +133,10 @@ export default function App() {
           <WeeklyExam
             lang={lang}
             user={user}
-            examData={WEEK_1_DATA.weeklyExam}
-            existingResult={progress.weeklyExams?.w1}
+            weekData={activeWeekData}
+            existingResult={progress.weeklyExams?.[`w${activeWeekNumber}`]}
             onBack={() => setActiveView('dashboard')}
-            onSaveResult={(result) => completeWeeklyExam(1, result)}
+            onSaveResult={(result) => completeWeeklyExam(activeWeekNumber, result)}
           />
         )}
       </main>

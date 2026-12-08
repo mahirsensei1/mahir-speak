@@ -4,7 +4,7 @@ import { FULL_ROADMAP } from '../data/curriculum';
 
 export default function RoadmapView({
   lang,
-  onOpenWeek1,
+  onSelectWeek,
   onBack,
   completedDaysCount,
 }) {
@@ -122,13 +122,13 @@ export default function RoadmapView({
       {/* 52 Weeks Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filteredWeeks.map((week) => {
-          const isWeek1 = week.weekNumber === 1;
+          const isReady = week.isAvailable;
           return (
             <div
               key={week.weekNumber}
               className={`fluid-card flex flex-col justify-between rounded-2xl border p-5 ${
-                isWeek1
-                  ? 'border-indigo-300 bg-white shadow-md shadow-indigo-500/10 dark:border-indigo-700 dark:bg-slate-900'
+                isReady
+                  ? 'border-indigo-200 bg-white shadow-sm dark:border-indigo-800/80 dark:bg-slate-900'
                   : 'border-slate-200/80 bg-slate-50/70 opacity-80 dark:border-slate-800 dark:bg-slate-900/50'
               }`}
             >
@@ -136,7 +136,7 @@ export default function RoadmapView({
                 <div className="mb-3 flex items-center justify-between">
                   <span
                     className={`font-en inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${
-                      isWeek1
+                      isReady
                         ? 'bg-indigo-600 text-white'
                         : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                     }`}
@@ -144,10 +144,10 @@ export default function RoadmapView({
                     <Calendar className="h-3.5 w-3.5" />
                     Week {week.weekNumber} • Month {week.month}
                   </span>
-                  {isWeek1 ? (
+                  {isReady ? (
                     <span className={`${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400`}>
                       <CheckCircle2 className="h-4 w-4" />
-                      {isBn ? 'চালু আছে' : 'Active'}
+                      {isBn ? 'চালু আছে' : 'Ready'}
                     </span>
                   ) : (
                     <span className={`${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1 text-xs font-semibold text-slate-400 dark:text-slate-500`}>
@@ -170,13 +170,13 @@ export default function RoadmapView({
                   Words {week.wordRangeStart}–{week.wordRangeEnd}
                 </span>
 
-                {isWeek1 ? (
+                {isReady ? (
                   <button
-                    onClick={onOpenWeek1}
+                    onClick={() => onSelectWeek(week.weekNumber)}
                     className={`fluid-btn ${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900`}
                   >
                     <PlayCircle className="h-4 w-4" />
-                    {isBn ? 'সপ্তাহ ১ খুলুন' : 'Open Week 1'}
+                    {isBn ? `সপ্তাহ ${week.weekNumber} খুলুন` : `Open Week ${week.weekNumber}`}
                   </button>
                 ) : (
                   <span className={`${isBn ? 'font-bn' : 'font-en'} text-xs text-slate-400 dark:text-slate-500`}>

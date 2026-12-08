@@ -1,3 +1,10 @@
+import { WEEKS_02_11 } from './year1/weeks_02_11.js';
+import { WEEKS_12_21 } from './year1/weeks_12_21.js';
+import { WEEKS_18_25 } from './year1/weeks_18_25.js';
+import { WEEKS_26_33 } from './year1/weeks_26_33.js';
+import { WEEKS_34_42 } from './year1/weeks_34_42.js';
+import { WEEKS_43_52 } from './year1/weeks_43_52.js';
+
 /**
  * Mahir Speak — 2-Year Practical English Vocabulary & Spoken Fluency Curriculum
  * -------------------------------------------------------------------------------
@@ -668,21 +675,61 @@ export const WEEK_1_DATA = {
   },
 };
 
-const YEAR_1_THEMES = [
-  'Easy Everyday Friend-Circle Words',
-  'Clarifying, Asking & Responding',
-  'Travel, Directions & Commuting',
-  'Food, Dining & Socializing',
-  'Shopping, Money & Value',
-  'Health, Habits & Wellness',
-  'Work Routine & Collaboration',
-  'Time Management & Planning',
-  'Describing People & Personalities',
-  'Sharing Stories & Past Events',
-  'Making Plans & Invitations',
-  'Giving Advice & Suggestions',
-  'Handling Mistakes & Apologies',
-];
+function hydrateWeek(raw) {
+  const w = raw.weekNumber;
+  return {
+    weekNumber: w,
+    year: 1,
+    titleEn: raw.titleEn,
+    titleBn: raw.titleBn,
+    descriptionBn: `${raw.titleBn} — এই সপ্তাহের ৬০টি সহজ ও কাজের শব্দ (দিন ১–৬) এবং দিন ৭-এ ৩০ মিনিটের সাপ্তাহিক পরীক্ষা।`,
+    days: raw.days.map((d) => ({
+      dayNumber: d.dayNumber,
+      titleBn: d.titleBn,
+      titleEn: d.titleEn,
+      words: d.words.map((tuple, idx) => ({
+        id: `w${w}-d${d.dayNumber}-${idx + 1}`,
+        english: tuple[0],
+        pronunciationBn: tuple[1],
+        meanings: tuple[2],
+        exampleEn: tuple[3],
+        exampleBn: tuple[4],
+      })),
+    })),
+    weeklyExam: {
+      titleBn: `সাপ্তাহিক পরীক্ষা — সপ্তাহ ${w} (দিন ৭)`,
+      titleEn: `Week ${w} Mastery Exam — Vocabulary & Sentences`,
+      subtitleBn: `সপ্তাহ ${w}-এ শেখা ৬০টি শব্দ থেকে ৩০টি ভোকাবুলারি এবং ১০টি বাক্য অনুবাদ।`,
+      partA: raw.weeklyExam.partA.map((item, idx) => ({
+        id: `ex${w}-a${idx + 1}`,
+        promptBn: item[0],
+        modelAnswer: item[1],
+        keywords: item[2],
+      })),
+      partB: raw.weeklyExam.partB.map((item, idx) => ({
+        id: `ex${w}-b${idx + 1}`,
+        promptEn: item[0],
+        modelAnswer: item[1],
+        keywords: item[2],
+      })),
+    },
+  };
+}
+
+const YEAR_1_MAP = {
+  1: WEEK_1_DATA,
+};
+
+[
+  ...WEEKS_02_11,
+  ...WEEKS_12_21,
+  ...WEEKS_18_25,
+  ...WEEKS_26_33,
+  ...WEEKS_34_42,
+  ...WEEKS_43_52,
+].forEach((raw) => {
+  YEAR_1_MAP[raw.weekNumber] = hydrateWeek(raw);
+});
 
 const YEAR_2_THEMES = [
   'Workplace Fluency & Meetings',
@@ -704,8 +751,8 @@ export const FULL_ROADMAP = Array.from({ length: 104 }, (_, index) => {
   const weekNumber = index + 1;
   const year = weekNumber <= 52 ? 1 : 2;
   const month = Math.min(Math.ceil((year === 1 ? weekNumber : weekNumber - 52) / 4.34), 12);
-  const themePool = year === 1 ? YEAR_1_THEMES : YEAR_2_THEMES;
-  const themeIndex = (weekNumber - 1) % themePool.length;
+  const year1Week = YEAR_1_MAP[weekNumber];
+  const themeIndex = (weekNumber - 1) % YEAR_2_THEMES.length;
 
   return {
     weekNumber,
@@ -713,18 +760,14 @@ export const FULL_ROADMAP = Array.from({ length: 104 }, (_, index) => {
     month,
     wordRangeStart: index * 60 + 1,
     wordRangeEnd: (index + 1) * 60,
-    titleEn: weekNumber === 1 ? WEEK_1_DATA.titleEn : themePool[themeIndex],
-    titleBn:
-      weekNumber === 1
-        ? WEEK_1_DATA.titleBn
-        : year === 1
-          ? `স্পোকেন ফ্লুয়েন্সি — মডিউল ${weekNumber}`
-          : `অ্যাডভান্সড এক্সপ্রেশন — মডিউল ${weekNumber}`,
-    isAvailable: weekNumber === 1,
+    titleEn: year1Week ? year1Week.titleEn : YEAR_2_THEMES[themeIndex],
+    titleBn: year1Week
+      ? year1Week.titleBn
+      : `অ্যাডভান্সড এক্সপ্রেশন — মডিউল ${weekNumber}`,
+    isAvailable: Boolean(year1Week),
   };
 });
 
 export function getWeekData(weekNumber) {
-  if (weekNumber === 1) return WEEK_1_DATA;
-  return null;
+  return YEAR_1_MAP[weekNumber] || null;
 }
