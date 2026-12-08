@@ -135,31 +135,40 @@ export default function StudyMode({
               }`}
             >
               <div className="grid gap-4 md:grid-cols-12 md:items-center">
-                {/* English Word + Audio */}
-                <div className="flex items-center gap-3 md:col-span-4">
-                  <span className="font-en flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                {/* English Word + Bengali Pronunciation (without prefix label) + Audio */}
+                <div className="flex items-start gap-3 md:col-span-4">
+                  <span className="font-en mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     {index + 1}
                   </span>
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <h3
-                      className={`font-en text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[26px] dark:text-white ${
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2.5">
+                      <h3
+                        className={`font-en text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[26px] dark:text-white ${
+                          blurEn ? 'recall-mask' : 'recall-revealed'
+                        }`}
+                      >
+                        {word.english}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={(e) => handleSpeak(e, word.english, word.id)}
+                        title="Listen pronunciation"
+                        className={`fluid-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                          speakingId === word.id
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900'
+                        }`}
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <p
+                      className={`font-bn mt-1 inline-block rounded-md bg-indigo-50/80 px-2.5 py-0.5 text-sm font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 ${
                         blurEn ? 'recall-mask' : 'recall-revealed'
                       }`}
                     >
-                      {word.english}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={(e) => handleSpeak(e, word.english, word.id)}
-                      title="Listen pronunciation"
-                      className={`fluid-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
-                        speakingId === word.id
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 dark:hover:bg-indigo-900'
-                      }`}
-                    >
-                      <Volume2 className="h-4 w-4" />
-                    </button>
+                      {word.pronunciationBn}
+                    </p>
                   </div>
                 </div>
 
