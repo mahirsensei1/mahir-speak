@@ -1,0 +1,196 @@
+import { useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Flame,
+  Layers,
+  Sparkles,
+  UserCheck,
+} from 'lucide-react';
+import {
+  BRAND_NAME,
+  CREATOR_NAME,
+  CREATOR_FOUNDER_TITLE,
+} from '../config';
+import { playWhooshSound, playClickPopSound } from '../utils/uiSounds';
+
+export default function LandingHero({
+  lang,
+  onStartLearning,
+  onViewRoadmap,
+  completedCount,
+}) {
+  const [imgSrc, setImgSrc] = useState('/hero.webp');
+  const [imgError, setImgError] = useState(false);
+  const isBn = lang === 'bn';
+
+  const handleImageError = () => {
+    if (imgSrc === '/hero.webp') {
+      setImgSrc('/hero.jpg');
+    } else {
+      setImgError(true);
+    }
+  };
+
+  return (
+    <section className="relative overflow-hidden py-10 sm:py-16 lg:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Content Column */}
+          <div className="space-y-6 lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/90 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 dark:border-indigo-800/80 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className={isBn ? 'font-bn' : 'font-en'}>
+                {isBn
+                  ? `${BRAND_NAME} • গ্রামার মুখস্থ নয়, সহজ শব্দে স্পোকেন ফ্লুয়েন্সি`
+                  : `${BRAND_NAME} • Speak Naturally Without Memorizing Heavy Grammar`}
+              </span>
+            </div>
+
+            <h1
+              className={`${
+                isBn ? 'font-bn' : 'font-en'
+              } text-3xl leading-[1.22] font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-[52px] dark:text-white`}
+            >
+              {isBn
+                ? 'ইংলিশ নিয়ে আমাদের কেন এত ভয়?'
+                : 'Why Do We Fear Speaking English So Much?'}
+            </h1>
+
+            <p
+              className={`${
+                isBn ? 'font-bn' : 'font-en'
+              } max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300`}
+            >
+              {isBn
+                ? 'ইংলিশে কথা বলার জন্য ভারী গ্রামার রুলস মুখস্থ করার কোনো দরকার নেই। দৈনন্দিন কাজের সঠিক ভোকাবুলারি জানলে আর মনের ভাবটা শব্দ দিয়ে বুঝাতে পারলেই যথেষ্ট—কথা বলার ফ্লো নিজে থেকেই চলে আসবে।'
+                : 'You do not need to memorize heavy grammar rules to speak English. Knowing the right everyday words and expressing your thoughts clearly is enough—fluency will flow naturally.'}
+            </p>
+
+            {/* Key Highlights Badges */}
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <span
+                className={`fluid-card ${
+                  isBn ? 'font-bn' : 'font-en'
+                } inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-200`}
+              >
+                <Flame className="h-4 w-4 text-amber-500" />
+                {isBn ? 'দিনে মাত্র ১০টি কাজের শব্দ' : 'Just 10 Practical Words a Day'}
+              </span>
+              <span
+                className={`fluid-card ${
+                  isBn ? 'font-bn' : 'font-en'
+                } inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-200`}
+              >
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                {isBn ? '৫০ প্রশ্নের টাইপিং প্র্যাকটিস' : '50-Question Typing Drill'}
+              </span>
+              <span
+                className={`fluid-card ${
+                  isBn ? 'font-bn' : 'font-en'
+                } inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-200`}
+              >
+                <Layers className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                {isBn
+                  ? '২ বছরের কমপ্লিট রোডম্যাপ (৬,২৪০+ শব্দ)'
+                  : '2-Year Complete Roadmap (6,240+ Words)'}
+              </span>
+            </div>
+
+            {/* Primary CTA + Secondary Roadmap Link */}
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
+              <button
+                onClick={() => {
+                  playClickPopSound();
+                  onStartLearning();
+                }}
+                className={`fluid-btn ${
+                  isBn ? 'font-bn' : 'font-en'
+                } group inline-flex items-center justify-center gap-2.5 rounded-xl bg-indigo-600 px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:bg-indigo-500 dark:hover:bg-indigo-600`}
+              >
+                <span>
+                  {isBn
+                    ? 'আজকের ১০টি শব্দ শিখুন (শুরু করুন)'
+                    : "Learn Today's 10 Words (Start)"}
+                </span>
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </button>
+
+              <button
+                onClick={() => {
+                  playClickPopSound();
+                  onViewRoadmap();
+                }}
+                className={`fluid-btn ${
+                  isBn ? 'font-bn' : 'font-en'
+                } inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800`}
+              >
+                {isBn ? '২ বছরের রোডম্যাপ দেখুন' : 'View 2-Year Roadmap'}
+              </button>
+            </div>
+
+            {completedCount > 0 && (
+              <p
+                className={`${
+                  isBn ? 'font-bn' : 'font-en'
+                } text-sm font-medium text-teal-700 dark:text-teal-400`}
+              >
+                {isBn
+                  ? `আপনি ইতিমধ্যে ${completedCount * 10}টি প্র্যাকটিক্যাল শব্দ আয়ত্ত করেছেন!`
+                  : `You have already mastered ${completedCount * 10} practical words!`}
+              </p>
+            )}
+          </div>
+
+          {/* Right Optimized Portrait Column with Smooth Zoom & Subtle Whoosh */}
+          <div className="lg:col-span-5">
+            <div className="mx-auto max-w-md">
+              <div
+                onMouseEnter={() => playWhooshSound()}
+                className="group rounded-3xl border border-slate-200/90 bg-white p-3 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div className="overflow-hidden rounded-2xl">
+                  {!imgError ? (
+                    <img
+                      src={imgSrc}
+                      alt={`${CREATOR_NAME} — ${CREATOR_FOUNDER_TITLE}`}
+                      onError={handleImageError}
+                      className="aspect-[4/5] w-full rounded-2xl object-cover object-top transition-transform duration-[400ms] ease-out group-hover:scale-[1.06] active:scale-[1.06]"
+                    />
+                  ) : (
+                    <div className="flex aspect-[4/5] w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-teal-50 p-8 text-center dark:from-slate-800 dark:to-slate-900">
+                      <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-indigo-600/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
+                        <UserCheck className="h-10 w-10" />
+                      </div>
+                      <p className="font-en text-lg font-bold text-slate-800 dark:text-slate-100">
+                        {CREATOR_NAME}
+                      </p>
+                      <p className="font-en mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {CREATOR_FOUNDER_TITLE}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Clean Founder Identity Badge */}
+                <div className="mt-3 flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/90 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/80">
+                  <div>
+                    <p className="font-en text-base font-extrabold text-slate-900 dark:text-white">
+                      {CREATOR_NAME}
+                    </p>
+                    <p className="font-en text-xs font-semibold italic text-indigo-600 dark:text-indigo-400">
+                      {CREATOR_FOUNDER_TITLE}
+                    </p>
+                  </div>
+                  <span className="font-en shrink-0 rounded-lg bg-gradient-to-r from-indigo-600 to-teal-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
+                    {BRAND_NAME}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

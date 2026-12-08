@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-bn: "Hind Siliguri", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-en: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .dark body {
+    background-color: #0b1120;
+    color: #f1f5f9;
+  }
+}
+
+.font-bn {
+  font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+}
+
+.font-en {
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", sans-serif;
+}
+
+/* Smooth blur transition for Active Recall mode */
+.recall-mask {
+  filter: blur(7px);
+  user-select: none;
+  transition: filter 0.22s ease, opacity 0.22s ease;
+}
+
+.recall-revealed {
+  filter: blur(0px);
+  transition: filter 0.22s ease, opacity 0.22s ease;
+}
+
+/* Floating & Liquid Ripple Animations for Hero */
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes liquidRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(1.14);
+    opacity: 0;
+  }
+}
+
+@keyframes fluidGlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.liquid-ring {
+  animation: liquidRipple 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.liquid-ring-delayed {
+  animation: liquidRipple 2.8s cubic-bezier(0.22, 1, 0.36, 1) 1.4s infinite;
+}
+
+/* Vibrant Fluid Micro-interactions for Cards & Buttons */
+.fluid-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+
+.fluid-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(79, 70, 229, 0.08),
+    rgba(13, 148, 136, 0.05) 45%,
+    transparent 75%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.fluid-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 14px 30px -10px rgba(79, 70, 229, 0.16),
+    0 4px 12px -4px rgba(13, 148, 136, 0.12);
+}
+
+.fluid-card:hover::after {
+  opacity: 1;
+}
+
+.fluid-card:active {
+  transform: translateY(-1px) scale(0.992);
+}
+
+.fluid-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.fluid-btn::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140%;
+  height: 140%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, transparent 65%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.fluid-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.3);
+}
+
+.fluid-btn:hover::before {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+.fluid-btn:active {
+  transform: scale(0.97);
+}
