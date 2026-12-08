@@ -136,13 +136,12 @@ export default function App() {
       </main>
 
       {(activeView === 'landing' || activeView === 'dashboard') && (
-        <AboutCreator lang={lang} onOpenSupport={() => setSupportOpen(true)} />
+        <AboutCreator lang={lang} />
       )}
 
       <Footer
         lang={lang}
         onResetProgress={resetProgress}
-        onOpenSupport={() => setSupportOpen(true)}
       />
 
       <SupportModal

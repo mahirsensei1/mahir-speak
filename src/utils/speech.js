@@ -1,39 +1,22 @@
 let currentAudio = null;
 
-/**
- * Smart Hybrid Voiceover:
- * 1. Checks if a custom recording exists at `/audio/{word_lowercase}.mp3` (e.g., `/audio/actually.mp3` or `/audio/hang_out.mp3`).
- * 2. If found and valid audio, plays the creator's own voice recording.
- * 3. Otherwise, falls back to the clearest natural English voice via Web Speech API.
- */
-export async function speakEnglish(text, { rate = 0.92, onStart, onEnd } = {}) {
-  if (typeof window === 'undefined') {
-    onEnd?.();
-    return false;
-  }
+function getVoicesSafe() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+  return window.speechSynthesis.getVoices() || [];
+}
 
-  // Stop any ongoing playback
+function stopAllPlayback() {
   if (currentAudio) {
     currentAudio.pause();
     currentAudio = null;
   }
-  if ('speechSynthesis' in window) {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
+}
 
-  const normalizedSlug = text
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, '')
-    .replace(/\s+/g, '_');
-
-  const candidateUrls = [
-    `/audio/${normalizedSlug}.mp3`,
-    `/audio/${text.trim().toLowerCase()}.mp3`,
-  ];
-
-  // Try custom recorded MP3 first
-  for (const url of new Set(candidateUrls)) {
+async function tryCustomAudio(urls, { onStart, onEnd, onFallback }) {
+  for (const url of new Set(urls)) {
     try {
       const response = await fetch(url, { method: 'HEAD' });
       const contentType = response.headers.get('content-type') || '';
@@ -47,20 +30,89 @@ export async function speakEnglish(text, { rate = 0.92, onStart, onEnd } = {}) {
         };
         audio.onerror = () => {
           currentAudio = null;
-          speakWithWebSpeech(text, { rate, onStart, onEnd });
+          onFallback();
         };
         await audio.play();
         return true;
       }
     } catch {
-      // Ignore and try fallback
+      // Ignore and try next
     }
   }
-
-  return speakWithWebSpeech(text, { rate, onStart, onEnd });
+  return false;
 }
 
-function speakWithWebSpeech(text, { rate = 0.92, onStart, onEnd } = {}) {
+/**
+ * Smart Hybrid English Voiceover:
+ * 1. Checks `/audio/{word_lowercase}.mp3` for creator's custom voice.
+ * 2. Falls back to the most natural/human-like neural English voice available.
+ */
+export async function speakEnglish(text, { rate = 0.9, onStart, onEnd } = {}) {
+  if (typeof window === 'undefined') {
+    onEnd?.();
+    return false;
+  }
+
+  stopAllPlayback();
+
+  const normalizedSlug = text
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/\s+/g, '_');
+
+  const candidateUrls = [
+    `/audio/${normalizedSlug}.mp3`,
+    `/audio/${text.trim().toLowerCase()}.mp3`,
+  ];
+
+  const playedCustom = await tryCustomAudio(candidateUrls, {
+    onStart,
+    onEnd,
+    onFallback: () => speakWithWebSpeech(text, { lang: 'en-US', rate, pitch: 1.02, onStart, onEnd }),
+  });
+
+  if (playedCustom) return true;
+  return speakWithWebSpeech(text, { lang: 'en-US', rate, pitch: 1.02, onStart, onEnd });
+}
+
+/**
+ * Natural Bengali Voiceover:
+ * Speaks Bengali meanings and example sentences using the clearest natural Bengali voice (bn-BD / bn-IN).
+ */
+export function speakBangla(text, { rate = 0.94, onStart, onEnd } = {}) {
+  if (typeof window === 'undefined') {
+    onEnd?.();
+    return false;
+  }
+
+  stopAllPlayback();
+  return speakWithWebSpeech(text, { lang: 'bn-BD', rate, pitch: 1.02, onStart, onEnd });
+}
+
+function pickBestVoice(voices, targetLang) {
+  const isBangla = targetLang.startsWith('bn');
+
+  if (isBangla) {
+    return (
+      voices.find((v) => v.lang === 'bn-BD' && /natural|online|google/i.test(v.name)) ||
+      voices.find((v) => v.lang === 'bn-BD') ||
+      voices.find((v) => v.lang === 'bn-IN' && /natural|online|google/i.test(v.name)) ||
+      voices.find((v) => v.lang.startsWith('bn'))
+    );
+  }
+
+  // Prefer Neural / Natural human-sounding English voices first
+  return (
+    voices.find((v) => v.lang === 'en-US' && /natural|online/i.test(v.name)) ||
+    voices.find((v) => v.lang === 'en-US' && /aria|jenny|guy|google/i.test(v.name)) ||
+    voices.find((v) => v.lang.startsWith('en') && /natural|online|google/i.test(v.name)) ||
+    voices.find((v) => v.lang === 'en-US') ||
+    voices.find((v) => v.lang.startsWith('en'))
+  );
+}
+
+function speakWithWebSpeech(text, { lang = 'en-US', rate = 0.9, pitch = 1.02, onStart, onEnd } = {}) {
   if (!('speechSynthesis' in window)) {
     onEnd?.();
     return false;
@@ -68,19 +120,15 @@ function speakWithWebSpeech(text, { rate = 0.92, onStart, onEnd } = {}) {
 
   try {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
+    utterance.lang = lang;
     utterance.rate = rate;
-    utterance.pitch = 1;
+    utterance.pitch = pitch;
 
-    const voices = window.speechSynthesis.getVoices();
-    const preferredVoice =
-      voices.find((v) => v.lang === 'en-US' && v.name.includes('Natural')) ||
-      voices.find((v) => v.lang === 'en-US' && v.name.includes('Google')) ||
-      voices.find((v) => v.lang === 'en-US') ||
-      voices.find((v) => v.lang.startsWith('en'));
-
+    const voices = getVoicesSafe();
+    const preferredVoice = pickBestVoice(voices, lang);
     if (preferredVoice) {
       utterance.voice = preferredVoice;
+      utterance.lang = preferredVoice.lang;
     }
 
     utterance.onstart = () => onStart?.();

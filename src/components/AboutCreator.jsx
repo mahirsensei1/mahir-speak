@@ -1,4 +1,4 @@
-import { ExternalLink, Sparkles, Heart } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import {
   CREATOR_NAME,
   CREATOR_FULL_TITLE,
@@ -6,7 +6,7 @@ import {
 } from '../config';
 import { playClickPopSound } from '../utils/uiSounds';
 
-export default function AboutCreator({ lang, onOpenSupport }) {
+export default function AboutCreator({ lang }) {
   const isBn = lang === 'bn';
   const isExternalPortfolio = PORTFOLIO_URL && PORTFOLIO_URL !== '#';
 
@@ -32,19 +32,7 @@ export default function AboutCreator({ lang, onOpenSupport }) {
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                playClickPopSound();
-                onOpenSupport();
-              }}
-              className={`fluid-btn ${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-[#E2136E] shadow-xs hover:bg-[#E2136E] hover:text-white dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-[#E2136E] dark:hover:text-white`}
-            >
-              <Heart className="h-4 w-4 fill-current" />
-              <span>{isBn ? 'সাপোর্ট করুন' : 'Support'}</span>
-            </button>
-
+          <div className="shrink-0">
             <a
               href={PORTFOLIO_URL}
               target={isExternalPortfolio ? '_blank' : undefined}

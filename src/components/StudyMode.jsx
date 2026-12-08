@@ -7,7 +7,7 @@ import {
   Volume2,
   Sparkles,
 } from 'lucide-react';
-import { speakEnglish } from '../utils/speech';
+import { speakEnglish, speakBangla } from '../utils/speech';
 
 export default function StudyMode({
   lang,
@@ -34,9 +34,10 @@ export default function StudyMode({
     setRevealedIds({});
   };
 
-  const handleSpeak = (e, text, id) => {
+  const handleSpeak = (e, text, id, type = 'en') => {
     e.stopPropagation();
-    speakEnglish(text, {
+    const fn = type === 'bn' ? speakBangla : speakEnglish;
+    fn(text, {
       onStart: () => setSpeakingId(id),
       onEnd: () => setSpeakingId(null),
     });
@@ -171,11 +172,25 @@ export default function StudyMode({
                   </div>
                 </div>
 
-                {/* Bengali Meanings */}
+                {/* Bengali Meanings + Bangla Audio */}
                 <div className="md:col-span-4">
-                  <p className={`${isBn ? 'font-bn' : 'font-en'} mb-1 text-[11px] font-semibold tracking-wide text-slate-400 uppercase`}>
-                    {isBn ? 'বাংলা অর্থ' : 'Bangla Meaning'}
-                  </p>
+                  <div className="mb-1 flex items-center gap-2">
+                    <p className={`${isBn ? 'font-bn' : 'font-en'} text-[11px] font-semibold tracking-wide text-slate-400 uppercase`}>
+                      {isBn ? 'বাংলা অর্থ' : 'Bangla Meaning'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={(e) => handleSpeak(e, word.meanings.join(', '), `${word.id}-bn`, 'bn')}
+                      title={isBn ? 'বাংলা অর্থ শুনুন' : 'Listen Bangla meaning'}
+                      className={`rounded-md p-1 transition-colors ${
+                        speakingId === `${word.id}-bn`
+                          ? 'bg-teal-600 text-white'
+                          : 'text-teal-600 hover:bg-teal-50 dark:text-teal-400 dark:hover:bg-teal-950'
+                      }`}
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                   <div
                     className={`flex flex-wrap gap-1.5 ${
                       blurBn ? 'recall-mask' : 'recall-revealed'
@@ -192,7 +207,7 @@ export default function StudyMode({
                   </div>
                 </div>
 
-                {/* Example Sentence */}
+                {/* Example Sentence (EN + BN Audio) */}
                 <div className="rounded-xl bg-slate-50 p-3 md:col-span-4 dark:bg-slate-800/60">
                   <div className="flex items-start justify-between gap-2">
                     <p
@@ -204,8 +219,8 @@ export default function StudyMode({
                     </p>
                     <button
                       type="button"
-                      onClick={(e) => handleSpeak(e, word.exampleEn, `${word.id}-ex`)}
-                      title="Listen sentence"
+                      onClick={(e) => handleSpeak(e, word.exampleEn, `${word.id}-ex`, 'en')}
+                      title="Listen English sentence"
                       className={`shrink-0 rounded-md p-1 transition-colors ${
                         speakingId === `${word.id}-ex`
                           ? 'bg-indigo-600 text-white'
@@ -215,13 +230,27 @@ export default function StudyMode({
                       <Volume2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <p
-                    className={`font-bn mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400 ${
-                      blurBn ? 'recall-mask' : 'recall-revealed'
-                    }`}
-                  >
-                    {word.exampleBn}
-                  </p>
+                  <div className="mt-1.5 flex items-start justify-between gap-2">
+                    <p
+                      className={`font-bn text-xs leading-relaxed text-slate-600 dark:text-slate-400 ${
+                        blurBn ? 'recall-mask' : 'recall-revealed'
+                      }`}
+                    >
+                      {word.exampleBn}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={(e) => handleSpeak(e, word.exampleBn, `${word.id}-ex-bn`, 'bn')}
+                      title={isBn ? 'বাংলা বাক্য শুনুন' : 'Listen Bangla sentence'}
+                      className={`shrink-0 rounded-md p-1 transition-colors ${
+                        speakingId === `${word.id}-ex-bn`
+                          ? 'bg-teal-600 text-white'
+                          : 'text-teal-600/80 hover:bg-teal-100 hover:text-teal-700 dark:text-teal-400 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
