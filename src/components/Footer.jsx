@@ -1,8 +1,8 @@
-import { RotateCcw, ExternalLink } from 'lucide-react';
+import { RotateCcw, ExternalLink, Heart } from 'lucide-react';
 import { BRAND_NAME, BRAND_NAME_BN, PORTFOLIO_URL } from '../config';
 import { playClickPopSound } from '../utils/uiSounds';
 
-export default function Footer({ lang, onResetProgress }) {
+export default function Footer({ lang, onResetProgress, onOpenSupport }) {
   const isBn = lang === 'bn';
   const isExternalPortfolio = PORTFOLIO_URL && PORTFOLIO_URL !== '#';
 
@@ -16,6 +16,18 @@ export default function Footer({ lang, onResetProgress }) {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              playClickPopSound();
+              onOpenSupport();
+            }}
+            className={`fluid-btn ${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-[#E2136E] hover:bg-[#E2136E] hover:text-white dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300`}
+          >
+            <Heart className="h-3 w-3 fill-current" />
+            <span>{isBn ? 'সাপোর্ট করুন' : 'Support'}</span>
+          </button>
+
           <a
             href={PORTFOLIO_URL}
             target={isExternalPortfolio ? '_blank' : undefined}

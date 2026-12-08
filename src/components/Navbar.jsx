@@ -1,5 +1,6 @@
-import { BookOpen, Map, Moon, Sun, LogOut, Sparkles, ExternalLink } from 'lucide-react';
+import { BookOpen, Map, Moon, Sun, LogOut, Sparkles, ExternalLink, Heart } from 'lucide-react';
 import { BRAND_NAME, BRAND_NAME_BN, PORTFOLIO_URL } from '../config';
+import { playClickPopSound } from '../utils/uiSounds';
 
 export default function Navbar({
   activeView,
@@ -11,6 +12,7 @@ export default function Navbar({
   user,
   onSignIn,
   onSignOut,
+  onOpenSupport,
 }) {
   const isBn = lang === 'bn';
   const isExternalPortfolio = PORTFOLIO_URL && PORTFOLIO_URL !== '#';
@@ -75,6 +77,18 @@ export default function Navbar({
 
         {/* Right Controls */}
         <div className="flex items-center gap-2">
+          {/* Support Button */}
+          <button
+            onClick={() => {
+              playClickPopSound();
+              onOpenSupport();
+            }}
+            className={`fluid-btn ${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-[#E2136E] shadow-xs shadow-rose-500/10 hover:bg-[#E2136E] hover:text-white dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-[#E2136E] dark:hover:text-white`}
+          >
+            <Heart className="h-3.5 w-3.5 fill-current" />
+            <span>{isBn ? 'সাপোর্ট করুন' : 'Support'}</span>
+          </button>
+
           {/* Clear Language Toggle (বাংলা | EN) */}
           <div
             role="group"

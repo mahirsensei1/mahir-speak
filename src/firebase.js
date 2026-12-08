@@ -11,6 +11,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  addDoc,
   collection,
   getDocs,
   query,
@@ -125,6 +126,25 @@ export async function syncProgressToFirestore(uid, progressData, userProfile = {
     return { synced: true, uid, timestamp: Date.now() };
   } catch {
     return { synced: false };
+  }
+}
+
+export async function submitSupportRecord({ name, trxId, amount, message }) {
+  const payload = {
+    name: (name || '').trim(),
+    trxId: (trxId || '').trim(),
+    amount: amount ? String(amount).trim() : '',
+    message: (message || '').trim(),
+    createdAt: Date.now(),
+  };
+
+  if (!db) return { saved: false, localOnly: true };
+
+  try {
+    const docRef = await addDoc(collection(db, 'supports'), payload);
+    return { saved: true, id: docRef.id };
+  } catch {
+    return { saved: false };
   }
 }
 

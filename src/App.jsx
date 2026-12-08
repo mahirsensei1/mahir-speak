@@ -8,6 +8,7 @@ import DrillMode from './components/DrillMode';
 import WeeklyExam from './components/WeeklyExam';
 import AboutCreator from './components/AboutCreator';
 import Footer from './components/Footer';
+import SupportModal from './components/SupportModal';
 import { WEEK_1_DATA } from './data/curriculum';
 import { useAppState } from './hooks/useAppState';
 
@@ -32,6 +33,7 @@ export default function App() {
 
   const [activeView, setActiveView] = useState('landing');
   const [activeDayNumber, setActiveDayNumber] = useState(1);
+  const [supportOpen, setSupportOpen] = useState(false);
 
   const completedDaysCount = WEEK_1_DATA.days.filter((d) =>
     isDayCompleted(1, d.dayNumber)
@@ -61,6 +63,7 @@ export default function App() {
         user={user}
         onSignIn={handleGoogleSignIn}
         onSignOut={handleSignOut}
+        onOpenSupport={() => setSupportOpen(true)}
       />
 
       <main className="flex-1">
@@ -133,10 +136,20 @@ export default function App() {
       </main>
 
       {(activeView === 'landing' || activeView === 'dashboard') && (
-        <AboutCreator lang={lang} />
+        <AboutCreator lang={lang} onOpenSupport={() => setSupportOpen(true)} />
       )}
 
-      <Footer lang={lang} onResetProgress={resetProgress} />
+      <Footer
+        lang={lang}
+        onResetProgress={resetProgress}
+        onOpenSupport={() => setSupportOpen(true)}
+      />
+
+      <SupportModal
+        isOpen={supportOpen}
+        onClose={() => setSupportOpen(false)}
+        lang={lang}
+      />
     </div>
   );
 }
