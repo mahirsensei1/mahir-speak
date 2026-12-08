@@ -3,7 +3,8 @@ import {
   signInWithGoogle,
   signOutUser,
   syncProgressToFirestore,
-  loadProgressFromFirestore,
+  loadUserProfileFromFirestore,
+  updateCustomDisplayName,
   subscribeToAuthChanges,
   isFirebaseConfigured,
 } from '../firebase';
@@ -77,19 +78,31 @@ export function useAppState() {
   useEffect(() => {
     if (!isFirebaseConfigured) return;
     const unsubscribe = subscribeToAuthChanges(async (authUser) => {
-      setUser(authUser);
-      if (authUser?.uid) {
-        const cloudProgress = await loadProgressFromFirestore(authUser.uid);
-        if (cloudProgress) {
-          setProgress((prev) => ({
-            ...DEFAULT_PROGRESS,
-            ...prev,
-            ...cloudProgress,
-          }));
-        }
+      if (!authUser) {
+        setUser(null);
+        return;
+      }
+
+      const profile = await loadUserProfileFromFirestore(authUser.uid);
+      const mergedUser = {
+        ...authUser,
+        displayName: profile?.displayName || authUser.displayName,
+      };
+      setUser(mergedUser);
+
+      if (profile?.progress) {
+        setProgress((prev) => ({
+          ...DEFAULT_PROGRESS,
+          ...prev,
+          ...profile.progress,
+        }));
+      } else {
+        // First time this user signs in: register their doc in Firestore immediately
+        await syncProgressToFirestore(authUser.uid, progress, mergedUser);
       }
     });
     return () => unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -115,21 +128,40 @@ export function useAppState() {
 
   const handleGoogleSignIn = useCallback(async () => {
     const loggedInUser = await signInWithGoogle();
-    setUser(loggedInUser);
     if (loggedInUser?.uid && isFirebaseConfigured) {
-      const cloudProgress = await loadProgressFromFirestore(loggedInUser.uid);
-      if (cloudProgress) {
+      const profile = await loadUserProfileFromFirestore(loggedInUser.uid);
+      const mergedUser = {
+        ...loggedInUser,
+        displayName: profile?.displayName || loggedInUser.displayName,
+      };
+      setUser(mergedUser);
+      if (profile?.progress) {
         setProgress((prev) => ({
           ...DEFAULT_PROGRESS,
           ...prev,
-          ...cloudProgress,
+          ...profile.progress,
         }));
       } else {
-        await syncProgressToFirestore(loggedInUser.uid, progress, loggedInUser);
+        await syncProgressToFirestore(loggedInUser.uid, progress, mergedUser);
       }
+      return mergedUser;
     }
+    setUser(loggedInUser);
     return loggedInUser;
   }, [progress]);
+
+  const updateDisplayName = useCallback(
+    async (newName) => {
+      const trimmed = (newName || '').trim();
+      if (!trimmed || !user) return false;
+      setUser((prev) => (prev ? { ...prev, displayName: trimmed } : prev));
+      if (user.uid && isFirebaseConfigured) {
+        await updateCustomDisplayName(user.uid, trimmed);
+      }
+      return true;
+    },
+    [user]
+  );
 
   const handleSignOut = useCallback(async () => {
     await signOutUser();
@@ -268,6 +300,7 @@ export function useAppState() {
     user,
     handleGoogleSignIn,
     handleSignOut,
+    updateDisplayName,
     progress,
     isDayCompleted,
     isDayUnlocked,

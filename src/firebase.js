@@ -14,6 +14,7 @@ import {
   addDoc,
   collection,
   getDocs,
+  onSnapshot,
   query,
   orderBy,
   limit,
@@ -74,7 +75,6 @@ export async function signInWithGoogle() {
     };
   }
 
-  // Fallback local preview user before firebaseConfig is added
   return {
     uid: 'local-demo-user',
     displayName: 'Mahir Speak Learner',
@@ -91,12 +91,17 @@ export async function signOutUser() {
   return true;
 }
 
-export async function loadProgressFromFirestore(uid) {
+export async function loadUserProfileFromFirestore(uid) {
   if (!db || !uid || uid === 'local-demo-user') return null;
   try {
     const userRef = doc(db, 'users', uid);
     const snap = await getDoc(userRef);
-    return snap.exists() ? snap.data()?.progress || null : null;
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    return {
+      displayName: data?.displayName || null,
+      progress: data?.progress || null,
+    };
   } catch {
     return null;
   }
@@ -107,7 +112,10 @@ export async function syncProgressToFirestore(uid, progressData, userProfile = {
 
   const completedDaysCount = Object.keys(progressData.completedDays || {}).length;
   const wordsLearned = completedDaysCount * 10;
-  const weeklyExamScore = progressData.weeklyExams?.w1?.score || 0;
+  const weeklyExamScore = Object.values(progressData.weeklyExams || {}).reduce(
+    (max, ex) => Math.max(max, ex?.score || 0),
+    0
+  );
 
   try {
     const userRef = doc(db, 'users', uid);
@@ -126,6 +134,18 @@ export async function syncProgressToFirestore(uid, progressData, userProfile = {
     return { synced: true, uid, timestamp: Date.now() };
   } catch {
     return { synced: false };
+  }
+}
+
+export async function updateCustomDisplayName(uid, newName) {
+  const cleanName = (newName || '').trim();
+  if (!db || !uid || uid === 'local-demo-user' || !cleanName) return false;
+  try {
+    const userRef = doc(db, 'users', uid);
+    await setDoc(userRef, { displayName: cleanName, updatedAt: Date.now() }, { merge: true });
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -148,6 +168,44 @@ export async function submitSupportRecord({ name, trxId, amount, message }) {
   }
 }
 
+/**
+ * Real-time listener for Active Learners count and Weekly Leaderboard.
+ * Shows only real registered users from Firestore—no fake/dummy data.
+ */
+export function subscribeCommunityStats(callback) {
+  if (!db) {
+    callback({ totalLearners: 0, leaderboard: [] });
+    return () => {};
+  }
+
+  const usersCol = collection(db, 'users');
+  return onSnapshot(
+    usersCol,
+    (snapshot) => {
+      const allUsers = snapshot.docs.map((d) => {
+        const data = d.data();
+        return {
+          uid: data.uid || d.id,
+          name: data.displayName || 'Learner',
+          words: data.wordsLearned || 0,
+          examScore: data.weeklyExamScore || 0,
+        };
+      });
+
+      const totalLearners = snapshot.size;
+      const leaderboard = allUsers
+        .filter((u) => u.examScore > 0 || u.words > 0)
+        .sort((a, b) => b.examScore - a.examScore || b.words - a.words)
+        .slice(0, 10);
+
+      callback({ totalLearners, leaderboard });
+    },
+    () => {
+      callback({ totalLearners: 0, leaderboard: [] });
+    }
+  );
+}
+
 export async function fetchCommunityStats() {
   if (!db) return null;
   try {
@@ -155,21 +213,19 @@ export async function fetchCommunityStats() {
     const allSnap = await getDocs(usersCol);
     const totalLearners = allSnap.size;
 
-    const lbQuery = query(
-      usersCol,
-      orderBy('weeklyExamScore', 'desc'),
-      limit(5)
-    );
+    const lbQuery = query(usersCol, orderBy('weeklyExamScore', 'desc'), limit(10));
     const lbSnap = await getDocs(lbQuery);
-    const leaderboard = lbSnap.docs.map((d) => {
-      const data = d.data();
-      return {
-        uid: data.uid,
-        name: data.displayName || 'Learner',
-        words: data.wordsLearned || 0,
-        examScore: data.weeklyExamScore || 0,
-      };
-    });
+    const leaderboard = lbSnap.docs
+      .map((d) => {
+        const data = d.data();
+        return {
+          uid: data.uid || d.id,
+          name: data.displayName || 'Learner',
+          words: data.wordsLearned || 0,
+          examScore: data.weeklyExamScore || 0,
+        };
+      })
+      .filter((u) => u.examScore > 0 || u.words > 0);
 
     return { totalLearners, leaderboard };
   } catch {

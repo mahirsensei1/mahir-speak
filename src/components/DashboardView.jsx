@@ -10,23 +10,20 @@ import {
   Trophy,
   Users,
   Medal,
+  Pencil,
+  Check,
+  X,
 } from 'lucide-react';
 import { getWeekData } from '../data/curriculum';
 import { formatCooldown } from '../hooks/useAppState';
 import { playClickPopSound } from '../utils/uiSounds';
-import { fetchCommunityStats, isFirebaseConfigured } from '../firebase';
-
-const SAMPLE_LEADERBOARD = [
-  { name: 'Tasnim Rahman', words: 60, examScore: 38 },
-  { name: 'Nafis Ahmed', words: 60, examScore: 35 },
-  { name: 'Farhan Sadik', words: 50, examScore: 31 },
-  { name: 'Mehedi Hasan', words: 40, examScore: 28 },
-];
+import { subscribeCommunityStats } from '../firebase';
 
 export default function DashboardView({
   lang,
   onSetLang,
   user,
+  onUpdateDisplayName,
   weekNumber = 1,
   onChangeWeek,
   progress,
@@ -50,35 +47,33 @@ export default function DashboardView({
   const examCooldownMs = getRemainingCooldownMs(weekNumber, 7);
   const examUnlocked = isWeeklyExamUnlocked(weekNumber);
 
-  const userName = user?.displayName || (isBn ? 'আপনি (Learner)' : 'You (Learner)');
-  const userExamScore = weeklyExamResult?.score || 0;
-
-  const [communityStats, setCommunityStats] = useState(null);
+  const [communityStats, setCommunityStats] = useState({
+    totalLearners: 0,
+    leaderboard: [],
+  });
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState('');
 
   useEffect(() => {
-    if (!isFirebaseConfigured) return;
-    fetchCommunityStats().then((stats) => {
-      if (stats) setCommunityStats(stats);
+    const unsubscribe = subscribeCommunityStats((stats) => {
+      setCommunityStats(stats);
     });
-  }, [user, wordsLearned, userExamScore]);
+    return () => unsubscribe();
+  }, []);
 
-  const activeLearnersDisplay =
-    communityStats?.totalLearners > 0
-      ? `${communityStats.totalLearners.toLocaleString()}`
-      : '1,248+';
+  const activeLearnersCount = communityStats.totalLearners;
+  const leaderboard = communityStats.leaderboard.map((entry) => ({
+    ...entry,
+    isCurrentUser: Boolean(user?.uid && entry.uid === user.uid),
+  }));
 
-  const leaderboard =
-    communityStats?.leaderboard?.length > 0
-      ? communityStats.leaderboard.map((entry) => ({
-          ...entry,
-          isCurrentUser: Boolean(user?.uid && entry.uid === user.uid),
-        }))
-      : [
-          ...SAMPLE_LEADERBOARD,
-          { name: userName, words: wordsLearned, examScore: userExamScore, isCurrentUser: true },
-        ]
-          .sort((a, b) => b.examScore - a.examScore || b.words - a.words)
-          .slice(0, 5);
+  const handleSaveName = async (e) => {
+    e.preventDefault();
+    if (!nameInput.trim()) return;
+    playClickPopSound();
+    await onUpdateDisplayName(nameInput.trim());
+    setEditingName(false);
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -106,10 +101,58 @@ export default function DashboardView({
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className={`${isBn ? 'font-bn' : 'font-en'} text-xs font-semibold text-slate-500 dark:text-slate-400`}>
-            {isBn ? 'ভাষা:' : 'Language:'}
-          </span>
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Editable Display Name for Signed-In Users */}
+          {user && (
+            editingName ? (
+              <form onSubmit={handleSaveName} className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  placeholder={isBn ? 'তোমার নাম লেখো...' : 'Your display name...'}
+                  autoFocus
+                  className="font-en w-36 rounded-lg border border-indigo-400 bg-white px-2.5 py-1 text-xs font-semibold text-slate-900 focus:outline-none dark:bg-slate-800 dark:text-white"
+                />
+                <button
+                  type="submit"
+                  title="Save"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingName(false)}
+                  title="Cancel"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-200 text-slate-600 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-300"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  playClickPopSound();
+                  setNameInput(user.displayName || '');
+                  setEditingName(true);
+                }}
+                className={`${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200`}
+              >
+                <span className="font-en max-w-[130px] truncate">{user.displayName}</span>
+                <Pencil className="h-3 w-3 text-indigo-500" />
+                <span className="text-[10px] text-slate-400">
+                  {isBn ? '(নাম বদলান)' : '(Edit)'}
+                </span>
+              </button>
+            )
+          )}
+
+          <div className="flex items-center gap-2">
+            <span className={`${isBn ? 'font-bn' : 'font-en'} text-xs font-semibold text-slate-500 dark:text-slate-400`}>
+              {isBn ? 'ভাষা:' : 'Language:'}
+            </span>
           <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800">
             <button
               onClick={() => {
@@ -137,6 +180,7 @@ export default function DashboardView({
             >
               EN
             </button>
+          </div>
           </div>
         </div>
       </div>
@@ -176,7 +220,7 @@ export default function DashboardView({
             <Users className="h-5 w-5 text-teal-600 dark:text-teal-400" />
           </div>
           <p className="font-en mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
-            {activeLearnersDisplay}
+            {activeLearnersCount}
           </p>
         </div>
 
@@ -418,42 +462,52 @@ export default function DashboardView({
         </div>
 
         <div className="space-y-2.5">
-          {leaderboard.map((entry, idx) => (
-            <div
-              key={`${entry.name}-${idx}`}
-              className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm ${
-                entry.isCurrentUser
-                  ? 'border border-indigo-200 bg-indigo-50/70 dark:border-indigo-800 dark:bg-indigo-950/40'
-                  : 'bg-slate-50 dark:bg-slate-800/50'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  className={`font-en flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold ${
-                    idx === 0
-                      ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
-                      : idx === 1
-                        ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
-                        : 'bg-white text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                  }`}
-                >
-                  #{idx + 1}
-                </span>
-                <span className="font-en font-bold text-slate-900 dark:text-white">
-                  {entry.name}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4 text-xs">
-                <span className="font-en font-semibold text-slate-500 dark:text-slate-400">
-                  {entry.words} words
-                </span>
-                <span className="font-en rounded-lg bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                  {entry.examScore}/40
-                </span>
-              </div>
+          {leaderboard.length === 0 ? (
+            <div className="rounded-xl bg-slate-50 px-4 py-6 text-center dark:bg-slate-800/50">
+              <p className={`${isBn ? 'font-bn' : 'font-en'} text-sm font-medium text-slate-500 dark:text-slate-400`}>
+                {isBn
+                  ? 'এখনো কোনো রিয়েল লার্নার পরীক্ষা দেয়নি। লগইন করে প্রথম শিখে লিডারবোর্ডে তোমার নাম তোলো!'
+                  : 'No learners on the leaderboard yet. Sign in and start learning to appear here!'}
+              </p>
             </div>
-          ))}
+          ) : (
+            leaderboard.map((entry, idx) => (
+              <div
+                key={entry.uid || `${entry.name}-${idx}`}
+                className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm ${
+                  entry.isCurrentUser
+                    ? 'border border-indigo-200 bg-indigo-50/70 dark:border-indigo-800 dark:bg-indigo-950/40'
+                    : 'bg-slate-50 dark:bg-slate-800/50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`font-en flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold ${
+                      idx === 0
+                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
+                        : idx === 1
+                          ? 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                          : 'bg-white text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                    }`}
+                  >
+                    #{idx + 1}
+                  </span>
+                  <span className="font-en font-bold text-slate-900 dark:text-white">
+                    {entry.name}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-4 text-xs">
+                  <span className="font-en font-semibold text-slate-500 dark:text-slate-400">
+                    {entry.words} words
+                  </span>
+                  <span className="font-en rounded-lg bg-emerald-50 px-2.5 py-1 font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    {entry.examScore}/40
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

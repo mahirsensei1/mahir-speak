@@ -21,6 +21,7 @@ export default function App() {
     user,
     handleGoogleSignIn,
     handleSignOut,
+    updateDisplayName,
     progress,
     isDayCompleted,
     isDayUnlocked,
@@ -81,6 +82,7 @@ export default function App() {
             lang={lang}
             onSetLang={setLang}
             user={user}
+            onUpdateDisplayName={updateDisplayName}
             weekNumber={activeWeekNumber}
             onChangeWeek={setActiveWeekNumber}
             progress={progress}
