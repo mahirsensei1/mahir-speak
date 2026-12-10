@@ -32,7 +32,8 @@ export default function App() {
     resetProgress,
   } = useAppState();
 
-  const [activeView, setActiveView] = useState('landing');
+  // 'home' (single-page smooth scroll) | 'study' | 'drill' | 'exam'
+  const [activeView, setActiveView] = useState('home');
   const [activeWeekNumber, setActiveWeekNumber] = useState(1);
   const [activeDayNumber, setActiveDayNumber] = useState(1);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -42,6 +43,17 @@ export default function App() {
 
   const activeDayData =
     activeWeekData.days.find((d) => d.dayNumber === activeDayNumber) || activeWeekData.days[0];
+
+  const scrollToSection = (sectionId) => {
+    if (activeView !== 'home') {
+      setActiveView('home');
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   const handleOpenDay = (dayNumber) => {
     setActiveDayNumber(dayNumber);
@@ -53,10 +65,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 dark:bg-[#0B1120] dark:text-slate-100">
       <Navbar
         activeView={activeView}
-        onNavigate={(view) => {
-          setActiveView(view);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onNavigateSection={scrollToSection}
         theme={theme}
         onToggleTheme={toggleTheme}
         lang={lang}
@@ -68,52 +77,62 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {activeView === 'landing' && (
-          <LandingHero
-            lang={lang}
-            completedCount={completedDaysCount}
-            onStartLearning={() => setActiveView('dashboard')}
-            onViewRoadmap={() => setActiveView('roadmap')}
-          />
-        )}
+        {activeView === 'home' && (
+          <>
+            <div id="hero">
+              <LandingHero
+                lang={lang}
+                completedCount={completedDaysCount}
+                onStartLearning={() => scrollToSection('dashboard')}
+                onViewRoadmap={() => scrollToSection('roadmap')}
+              />
+            </div>
 
-        {activeView === 'dashboard' && (
-          <DashboardView
-            lang={lang}
-            onSetLang={setLang}
-            user={user}
-            onUpdateDisplayName={updateDisplayName}
-            weekNumber={activeWeekNumber}
-            onChangeWeek={setActiveWeekNumber}
-            progress={progress}
-            isDayCompleted={isDayCompleted}
-            isDayUnlocked={isDayUnlocked}
-            isWeeklyExamUnlocked={isWeeklyExamUnlocked}
-            getRemainingCooldownMs={getRemainingCooldownMs}
-            onSelectDay={handleOpenDay}
-            onSelectWeeklyExam={() => setActiveView('exam')}
-            onViewRoadmap={() => setActiveView('roadmap')}
-          />
-        )}
+            <div id="dashboard" className="scroll-mt-20 border-t border-slate-200/70 dark:border-slate-800/70">
+              <DashboardView
+                lang={lang}
+                onSetLang={setLang}
+                user={user}
+                onUpdateDisplayName={updateDisplayName}
+                weekNumber={activeWeekNumber}
+                onChangeWeek={setActiveWeekNumber}
+                progress={progress}
+                isDayCompleted={isDayCompleted}
+                isDayUnlocked={isDayUnlocked}
+                isWeeklyExamUnlocked={isWeeklyExamUnlocked}
+                getRemainingCooldownMs={getRemainingCooldownMs}
+                onSelectDay={handleOpenDay}
+                onSelectWeeklyExam={() => {
+                  setActiveView('exam');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onViewRoadmap={() => scrollToSection('roadmap')}
+              />
+            </div>
 
-        {activeView === 'roadmap' && (
-          <RoadmapView
-            lang={lang}
-            completedDaysCount={completedDaysCount}
-            onSelectWeek={(weekNum) => {
-              setActiveWeekNumber(weekNum);
-              setActiveView('dashboard');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onBack={() => setActiveView('dashboard')}
-          />
+            <div id="roadmap" className="scroll-mt-20 border-t border-slate-200/70 dark:border-slate-800/70">
+              <RoadmapView
+                lang={lang}
+                completedDaysCount={completedDaysCount}
+                onSelectWeek={(weekNum) => {
+                  setActiveWeekNumber(weekNum);
+                  scrollToSection('dashboard');
+                }}
+                onBack={() => scrollToSection('dashboard')}
+              />
+            </div>
+
+            <div id="about" className="scroll-mt-20">
+              <AboutCreator lang={lang} />
+            </div>
+          </>
         )}
 
         {activeView === 'study' && (
           <StudyMode
             lang={lang}
             dayData={activeDayData}
-            onBack={() => setActiveView('dashboard')}
+            onBack={() => scrollToSection('dashboard')}
             onStartDrill={() => {
               setActiveView('drill');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -127,7 +146,7 @@ export default function App() {
             dayData={activeDayData}
             onBackToStudy={() => setActiveView('study')}
             onCompleteDay={(dayNum, score) => completeDay(activeWeekNumber, dayNum, score, 50)}
-            onGoDashboard={() => setActiveView('dashboard')}
+            onGoDashboard={() => scrollToSection('dashboard')}
           />
         )}
 
@@ -137,15 +156,11 @@ export default function App() {
             user={user}
             weekData={activeWeekData}
             existingResult={progress.weeklyExams?.[`w${activeWeekNumber}`]}
-            onBack={() => setActiveView('dashboard')}
+            onBack={() => scrollToSection('dashboard')}
             onSaveResult={(result) => completeWeeklyExam(activeWeekNumber, result)}
           />
         )}
       </main>
-
-      {(activeView === 'landing' || activeView === 'dashboard') && (
-        <AboutCreator lang={lang} />
-      )}
 
       <Footer
         lang={lang}

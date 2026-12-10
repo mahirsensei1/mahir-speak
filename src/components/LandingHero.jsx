@@ -55,9 +55,22 @@ export default function LandingHero({
                 isBn ? 'font-bn' : 'font-en'
               } text-3xl leading-[1.22] font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-[52px] dark:text-white`}
             >
-              {isBn
-                ? 'ইংলিশ নিয়ে আমাদের কেন এত ভয়?'
-                : 'Why Do We Fear Speaking English So Much?'}
+              {isBn ? (
+                <>
+                  ইংলিশ নিয়ে আমাদের{' '}
+                  <span className="bg-gradient-to-r from-indigo-600 to-teal-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-teal-300">
+                    কেন এত ভয়?
+                  </span>
+                </>
+              ) : (
+                <>
+                  Why Do We{' '}
+                  <span className="bg-gradient-to-r from-indigo-600 to-teal-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-teal-300">
+                    Fear Speaking English
+                  </span>{' '}
+                  So Much?
+                </>
+              )}
             </h1>
 
             <p
@@ -65,9 +78,29 @@ export default function LandingHero({
                 isBn ? 'font-bn' : 'font-en'
               } max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300`}
             >
-              {isBn
-                ? 'ইংলিশে কথা বলার জন্য ভারী গ্রামার রুলস মুখস্থ করার কোনো দরকার নেই। দৈনন্দিন কাজের সঠিক ভোকাবুলারি জানলে আর মনের ভাবটা শব্দ দিয়ে বুঝাতে পারলেই যথেষ্ট—কথা বলার ফ্লো নিজে থেকেই চলে আসবে।'
-                : 'You do not need to memorize heavy grammar rules to speak English. Knowing the right everyday words and expressing your thoughts clearly is enough—fluency will flow naturally.'}
+              {isBn ? (
+                <>
+                  ইংলিশে কথা বলার জন্য{' '}
+                  <mark className="rounded-md bg-indigo-100/90 px-1.5 py-0.5 font-bold text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200">
+                    ভারী গ্রামার রুলস মুখস্থ করার কোনো দরকার নেই।
+                  </mark>{' '}
+                  দৈনন্দিন কাজের সঠিক ভোকাবুলারি জানলে আর মনের ভাবটা শব্দ দিয়ে বুঝাতে পারলেই যথেষ্ট—
+                  <span className="font-bold text-teal-700 underline decoration-teal-400/70 decoration-2 underline-offset-4 dark:text-teal-300">
+                    কথা বলার ফ্লো নিজে থেকেই চলে আসবে।
+                  </span>
+                </>
+              ) : (
+                <>
+                  You do{' '}
+                  <mark className="rounded-md bg-indigo-100/90 px-1.5 py-0.5 font-bold text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200">
+                    not need to memorize heavy grammar rules
+                  </mark>{' '}
+                  to speak English. Knowing the right everyday words and expressing your thoughts clearly is enough—
+                  <span className="font-bold text-teal-700 underline decoration-teal-400/70 decoration-2 underline-offset-4 dark:text-teal-300">
+                    fluency will flow naturally.
+                  </span>
+                </>
+              )}
             </p>
 
             {/* Key Highlights Badges */}

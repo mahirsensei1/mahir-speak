@@ -1,10 +1,10 @@
-import { BookOpen, Map, Moon, Sun, LogOut, Sparkles, Heart } from 'lucide-react';
-import { BRAND_NAME, BRAND_NAME_BN } from '../config';
+import { BookOpen, Map, Moon, Sun, LogOut, Sparkles, Heart, Home, User } from 'lucide-react';
+import { BRAND_NAME } from '../config';
 import { playClickPopSound } from '../utils/uiSounds';
 
 export default function Navbar({
   activeView,
-  onNavigate,
+  onNavigateSection,
   theme,
   onToggleTheme,
   lang,
@@ -16,77 +16,88 @@ export default function Navbar({
 }) {
   const isBn = lang === 'bn';
 
+  const navItems = [
+    { id: 'hero', labelBn: 'হোম', labelEn: 'Home', icon: Home },
+    { id: 'dashboard', labelBn: 'ড্যাশবোর্ড', labelEn: 'Dashboard', icon: BookOpen },
+    { id: 'roadmap', labelBn: '২ বছরের রোডম্যাপ', labelEn: 'Roadmap', icon: Map },
+    { id: 'about', labelBn: 'ক্রিয়েটর', labelEn: 'Creator', icon: User },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0B1120]/85">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-        {/* Brand Logo */}
+    <div className="sticky top-3 z-40 px-3 sm:px-6">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border border-slate-200/90 bg-white/90 px-3 py-2 shadow-lg shadow-slate-900/5 backdrop-blur-md transition-all dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-black/30">
+        {/* Left Brand Pill (pops up softly on hover) */}
         <button
-          onClick={() => onNavigate('landing')}
-          className="group flex items-center gap-2.5 text-left focus:outline-none"
+          onClick={() => {
+            playClickPopSound();
+            onNavigateSection('hero');
+          }}
+          className="group flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 text-left transition-transform duration-200 ease-out hover:scale-105 focus:outline-none"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-teal-600 text-white shadow-md shadow-indigo-500/20 transition-transform group-hover:scale-105">
-            <Sparkles className="h-5 w-5" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-teal-600 text-white shadow-md shadow-indigo-500/25 transition-transform duration-200 group-hover:rotate-6">
+            <Sparkles className="h-4 w-4" />
           </div>
-          <div>
-            <span className="font-en block text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Mahir<span className="text-indigo-600 dark:text-indigo-400"> Speak</span>
-            </span>
-            <span className="font-bn block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {isBn ? `${BRAND_NAME_BN} • ২ বছরের রোডম্যাপ` : `${BRAND_NAME} • 2-Year Roadmap`}
-            </span>
-          </div>
+          <span className="font-en text-base font-extrabold tracking-tight text-slate-900 sm:text-lg dark:text-white">
+            Mahir<span className="text-indigo-600 dark:text-indigo-400"> Speak</span>
+          </span>
         </button>
 
-        {/* Center Navigation */}
-        <nav className="hidden items-center gap-1.5 md:flex">
-          <button
-            onClick={() => onNavigate('dashboard')}
-            className={`${isBn ? 'font-bn' : 'font-en'} flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              activeView === 'dashboard' || activeView === 'study' || activeView === 'drill' || activeView === 'exam'
-                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
-            }`}
-          >
-            <BookOpen className="h-4 w-4" />
-            {isBn ? 'ড্যাশবোর্ড' : 'Dashboard'}
-          </button>
+        {/* Center Inner Pill Navigation (each item pops up on hover) */}
+        <nav className="hidden items-center gap-1 rounded-full bg-slate-100/90 p-1 lg:flex dark:bg-slate-800/80">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              (activeView === 'home' && item.id === 'hero') ||
+              (activeView === 'study' && item.id === 'dashboard') ||
+              (activeView === 'drill' && item.id === 'dashboard') ||
+              (activeView === 'exam' && item.id === 'dashboard');
 
-          <button
-            onClick={() => onNavigate('roadmap')}
-            className={`${isBn ? 'font-bn' : 'font-en'} flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              activeView === 'roadmap'
-                ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
-            }`}
-          >
-            <Map className="h-4 w-4" />
-            {isBn ? '২ বছরের রোডম্যাপ' : '2-Year Roadmap'}
-          </button>
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  playClickPopSound();
+                  onNavigateSection(item.id);
+                }}
+                className={`${isBn ? 'font-bn' : 'font-en'} flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ease-out hover:scale-105 hover:bg-white hover:text-indigo-600 hover:shadow-xs dark:hover:bg-slate-700 dark:hover:text-indigo-300 ${
+                  isActive
+                    ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-700 dark:text-indigo-300'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{isBn ? item.labelBn : item.labelEn}</span>
+              </button>
+            );
+          })}
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          {/* Support Button */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Support Pill */}
           <button
             onClick={() => {
               playClickPopSound();
               onOpenSupport();
             }}
-            className={`fluid-btn ${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-[#E2136E] shadow-xs shadow-rose-500/10 hover:bg-[#E2136E] hover:text-white dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-[#E2136E] dark:hover:text-white`}
+            className={`${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-[#E2136E] transition-all duration-200 hover:scale-105 hover:bg-[#E2136E] hover:text-white dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-[#E2136E] dark:hover:text-white`}
           >
             <Heart className="h-3.5 w-3.5 fill-current" />
-            <span>{isBn ? 'সাপোর্ট করুন' : 'Support'}</span>
+            <span className="hidden sm:inline">{isBn ? 'সাপোর্ট করুন' : 'Support'}</span>
           </button>
 
-          {/* Clear Language Toggle (বাংলা | EN) */}
+          {/* Language Toggle (বাংলা | EN) */}
           <div
             role="group"
             aria-label="Language toggle"
-            className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
+            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
           >
             <button
-              onClick={() => onSetLang('bn')}
-              className={`font-bn rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+              onClick={() => {
+                playClickPopSound();
+                onSetLang('bn');
+              }}
+              className={`font-bn rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${
                 isBn
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -95,8 +106,11 @@ export default function Navbar({
               বাংলা
             </button>
             <button
-              onClick={() => onSetLang('en')}
-              className={`font-en rounded-md px-2.5 py-1 text-xs font-bold transition-all ${
+              onClick={() => {
+                playClickPopSound();
+                onSetLang('en');
+              }}
+              className={`font-en rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${
                 !isBn
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
@@ -106,22 +120,25 @@ export default function Navbar({
             </button>
           </div>
 
-          {/* Dark/Light Mode Toggle */}
+          {/* Dark/Light Mode Circle Button */}
           <button
-            onClick={onToggleTheme}
+            onClick={() => {
+              playClickPopSound();
+              onToggleTheme();
+            }}
             aria-label="Toggle color theme"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition-transform duration-200 hover:scale-105 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           {/* Google Sign-In / User Pill */}
           {user ? (
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-2.5 pr-1.5 shadow-xs dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white py-1 pl-2 pr-1 shadow-xs dark:border-slate-700 dark:bg-slate-800">
               <div className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
                 {user.displayName?.[0]?.toUpperCase() || 'U'}
               </div>
-              <span className="font-en hidden max-w-[110px] truncate text-xs font-semibold text-slate-700 lg:inline dark:text-slate-200">
+              <span className="font-en hidden max-w-[95px] truncate text-xs font-semibold text-slate-700 md:inline dark:text-slate-200">
                 {user.displayName}
               </span>
               <button
@@ -134,32 +151,17 @@ export default function Navbar({
             </div>
           ) : (
             <button
-              onClick={onSignIn}
-              className="fluid-btn font-en hidden items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:border-indigo-300 hover:bg-slate-50 sm:flex sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500 dark:hover:bg-slate-700"
+              onClick={() => {
+                playClickPopSound();
+                onSignIn();
+              }}
+              className="font-en hidden items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-transform duration-200 hover:scale-105 hover:bg-indigo-700 sm:flex"
             >
-              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                />
-              </svg>
-              <span>Sign In with Google</span>
+              <span>{isBn ? 'লগইন' : 'Sign In'}</span>
             </button>
           )}
         </div>
-      </div>
-    </header>
+      </header>
+    </div>
   );
 }
