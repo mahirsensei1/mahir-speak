@@ -4,6 +4,11 @@ import { WEEKS_18_25 } from './year1/weeks_18_25.js';
 import { WEEKS_26_33 } from './year1/weeks_26_33.js';
 import { WEEKS_34_42 } from './year1/weeks_34_42.js';
 import { WEEKS_43_52 } from './year1/weeks_43_52.js';
+import { WEEKS_53_62 } from './year2/weeks_53_62.js';
+import { WEEKS_63_72 } from './year2/weeks_63_72.js';
+import { WEEKS_73_82 } from './year2/weeks_73_82.js';
+import { WEEKS_83_93 } from './year2/weeks_83_93.js';
+import { WEEKS_94_104 } from './year2/weeks_94_104.js';
 
 /**
  * Mahir Speak — 2-Year Practical English Vocabulary & Spoken Fluency Curriculum
@@ -679,7 +684,7 @@ function hydrateWeek(raw) {
   const w = raw.weekNumber;
   return {
     weekNumber: w,
-    year: 1,
+    year: w <= 52 ? 1 : 2,
     titleEn: raw.titleEn,
     titleBn: raw.titleBn,
     descriptionBn: `${raw.titleBn} — এই সপ্তাহের ৬০টি সহজ ও কাজের শব্দ (দিন ১–৬) এবং দিন ৭-এ ৩০ মিনিটের সাপ্তাহিক পরীক্ষা।`,
@@ -716,7 +721,7 @@ function hydrateWeek(raw) {
   };
 }
 
-const YEAR_1_MAP = {
+const ALL_WEEKS_MAP = {
   1: WEEK_1_DATA,
 };
 
@@ -727,8 +732,13 @@ const YEAR_1_MAP = {
   ...WEEKS_26_33,
   ...WEEKS_34_42,
   ...WEEKS_43_52,
+  ...WEEKS_53_62,
+  ...WEEKS_63_72,
+  ...WEEKS_73_82,
+  ...WEEKS_83_93,
+  ...WEEKS_94_104,
 ].forEach((raw) => {
-  YEAR_1_MAP[raw.weekNumber] = hydrateWeek(raw);
+  ALL_WEEKS_MAP[raw.weekNumber] = hydrateWeek(raw);
 });
 
 const YEAR_2_THEMES = [
@@ -751,7 +761,7 @@ export const FULL_ROADMAP = Array.from({ length: 104 }, (_, index) => {
   const weekNumber = index + 1;
   const year = weekNumber <= 52 ? 1 : 2;
   const month = Math.min(Math.ceil((year === 1 ? weekNumber : weekNumber - 52) / 4.34), 12);
-  const year1Week = YEAR_1_MAP[weekNumber];
+  const hydratedWeek = ALL_WEEKS_MAP[weekNumber];
   const themeIndex = (weekNumber - 1) % YEAR_2_THEMES.length;
 
   return {
@@ -760,14 +770,14 @@ export const FULL_ROADMAP = Array.from({ length: 104 }, (_, index) => {
     month,
     wordRangeStart: index * 60 + 1,
     wordRangeEnd: (index + 1) * 60,
-    titleEn: year1Week ? year1Week.titleEn : YEAR_2_THEMES[themeIndex],
-    titleBn: year1Week
-      ? year1Week.titleBn
+    titleEn: hydratedWeek ? hydratedWeek.titleEn : YEAR_2_THEMES[themeIndex],
+    titleBn: hydratedWeek
+      ? hydratedWeek.titleBn
       : `অ্যাডভান্সড এক্সপ্রেশন — মডিউল ${weekNumber}`,
-    isAvailable: Boolean(year1Week),
+    isAvailable: Boolean(hydratedWeek),
   };
 });
 
 export function getWeekData(weekNumber) {
-  return YEAR_1_MAP[weekNumber] || null;
+  return ALL_WEEKS_MAP[weekNumber] || null;
 }

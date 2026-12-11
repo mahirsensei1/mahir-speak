@@ -93,7 +93,7 @@ export default function DashboardView({
             }}
             className="font-en rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
-            {Array.from({ length: 52 }, (_, i) => i + 1).map((w) => (
+            {Array.from({ length: 104 }, (_, i) => i + 1).map((w) => (
               <option key={w} value={w}>
                 {isBn ? `সপ্তাহ ${w}` : `Week ${w}`}
               </option>
@@ -190,12 +190,12 @@ export default function DashboardView({
         <div className="fluid-card rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <span className={`${isBn ? 'font-bn' : 'font-en'} text-sm font-medium text-slate-500 dark:text-slate-400`}>
-              {isBn ? 'মোট শেখা শব্দ (১ম বছর)' : 'Total Words Learned'}
+              {isBn ? 'মোট শেখা শব্দ (২ বছর)' : 'Total Words Learned'}
             </span>
             <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
           </div>
           <p className="font-en mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
-            {wordsLearned} <span className="text-base font-semibold text-slate-400">/ 3,120</span>
+            {wordsLearned} <span className="text-base font-semibold text-slate-400">/ 6,240</span>
           </p>
         </div>
 
@@ -251,7 +251,7 @@ export default function DashboardView({
       {/* Week Header */}
       <div className="mb-6">
         <span className="font-en inline-block rounded-md bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-          WEEK {weekNumber} • YEAR 1 (52 WEEKS READY)
+          WEEK {weekNumber} • YEAR {weekNumber <= 52 ? 1 : 2} (104 WEEKS READY)
         </span>
         <h1 className={`${isBn ? 'font-bn' : 'font-en'} mt-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white`}>
           {isBn ? weekData.titleBn : weekData.titleEn}

@@ -109,10 +109,10 @@ export default function RoadmapView({
             </div>
             <div className="shrink-0 text-left sm:text-right">
               <p className="font-en text-2xl font-extrabold text-teal-600 dark:text-teal-400">
-                0 / 3,120+
+                3,120 / 3,120
               </p>
               <p className={`${isBn ? 'font-bn' : 'font-en'} text-xs text-slate-500 dark:text-slate-400`}>
-                {isBn ? '১ম বছর শেষে আনলক হবে' : 'Unlocks After Year 1'}
+                {isBn ? 'সব ৫২টি সপ্তাহ তৈরি! (সপ্তাহ ৫৩–১০৪)' : 'All 52 Weeks Ready! (Weeks 53–104)'}
               </p>
             </div>
           </div>
