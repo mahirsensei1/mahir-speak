@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Navbar from './components/Navbar';
 import LandingHero from './components/LandingHero';
 import DashboardView from './components/DashboardView';
@@ -34,9 +34,32 @@ export default function App() {
 
   // 'home' (single-page smooth scroll) | 'study' | 'drill' | 'exam'
   const [activeView, setActiveView] = useState('home');
+  const [activeSection, setActiveSection] = useState('hero');
   const [activeWeekNumber, setActiveWeekNumber] = useState(1);
   const [activeDayNumber, setActiveDayNumber] = useState(1);
   const [supportOpen, setSupportOpen] = useState(false);
+  const scrollLockUntilRef = useRef(0);
+
+  useEffect(() => {
+    if (activeView !== 'home') return;
+
+    const sectionIds = ['hero', 'dashboard', 'roadmap', 'about'];
+    const handleScroll = () => {
+      if (Date.now() < scrollLockUntilRef.current) return;
+      const scrollMarker = window.scrollY + 180;
+      let current = 'hero';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollMarker) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [activeView]);
 
   const completedDaysCount = Object.keys(progress.completedDays || {}).length;
   const activeWeekData = getWeekData(activeWeekNumber) || getWeekData(1);
@@ -45,6 +68,9 @@ export default function App() {
     activeWeekData.days.find((d) => d.dayNumber === activeDayNumber) || activeWeekData.days[0];
 
   const scrollToSection = (sectionId) => {
+    setActiveSection(sectionId);
+    scrollLockUntilRef.current = Date.now() + 800;
+
     if (activeView !== 'home') {
       setActiveView('home');
       setTimeout(() => {
@@ -65,6 +91,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] transition-colors duration-200 dark:bg-[#0B1120] dark:text-slate-100">
       <Navbar
         activeView={activeView}
+        activeSection={activeView === 'home' ? activeSection : 'dashboard'}
         onNavigateSection={scrollToSection}
         theme={theme}
         onToggleTheme={toggleTheme}

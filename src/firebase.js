@@ -168,13 +168,34 @@ export async function submitSupportRecord({ name, trxId, amount, message }) {
   }
 }
 
+const COMMUNITY_CACHE_KEY = 'ms_community_stats_cache';
+
+export function getCachedCommunityStats() {
+  try {
+    const raw = localStorage.getItem(COMMUNITY_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.totalLearners === 'number' && Array.isArray(parsed?.leaderboard)) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Real-time listener for Active Learners count and Weekly Leaderboard.
- * Shows only real registered users from Firestore—no fake/dummy data.
+ * Uses localStorage cache for instant display on load, then syncs live with Firestore.
  */
 export function subscribeCommunityStats(callback) {
+  const cached = getCachedCommunityStats();
+  if (cached) {
+    callback({ ...cached, fromCache: true });
+  }
+
   if (!db) {
-    callback({ totalLearners: 0, leaderboard: [] });
+    if (!cached) callback({ totalLearners: 0, leaderboard: [], fromCache: false });
     return () => {};
   }
 
@@ -198,10 +219,18 @@ export function subscribeCommunityStats(callback) {
         .sort((a, b) => b.examScore - a.examScore || b.words - a.words)
         .slice(0, 10);
 
-      callback({ totalLearners, leaderboard });
+      const freshStats = { totalLearners, leaderboard };
+      try {
+        localStorage.setItem(COMMUNITY_CACHE_KEY, JSON.stringify(freshStats));
+      } catch {
+        // Ignore storage quota errors
+      }
+      callback({ ...freshStats, fromCache: false });
     },
     () => {
-      callback({ totalLearners: 0, leaderboard: [] });
+      if (!cached) {
+        callback({ totalLearners: 0, leaderboard: [], fromCache: false });
+      }
     }
   );
 }

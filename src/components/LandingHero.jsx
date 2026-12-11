@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -7,6 +7,8 @@ import {
   Sparkles,
   UserCheck,
   Mail,
+  ZoomIn,
+  X,
 } from 'lucide-react';
 import {
   BRAND_NAME,
@@ -25,7 +27,17 @@ export default function LandingHero({
 }) {
   const [imgSrc, setImgSrc] = useState('/hero.webp');
   const [imgError, setImgError] = useState(false);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const isBn = lang === 'bn';
+
+  useEffect(() => {
+    if (!photoModalOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setPhotoModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [photoModalOpen]);
 
   const handleImageError = () => {
     if (imgSrc === '/hero.webp') {
@@ -185,14 +197,28 @@ export default function LandingHero({
                 onMouseEnter={() => playWhooshSound()}
                 className="group rounded-3xl border border-slate-200/90 bg-white p-3 shadow-xl dark:border-slate-800 dark:bg-slate-900"
               >
-                <div className="overflow-hidden rounded-2xl">
+                <div className="relative overflow-hidden rounded-2xl">
                   {!imgError ? (
-                    <img
-                      src={imgSrc}
-                      alt={`${CREATOR_NAME} — ${CREATOR_FOUNDER_TITLE}`}
-                      onError={handleImageError}
-                      className="aspect-[4/5] w-full rounded-2xl object-cover object-top transition-transform duration-[400ms] ease-out group-hover:scale-[1.06] active:scale-[1.06]"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClickPopSound();
+                        setPhotoModalOpen(true);
+                      }}
+                      aria-label={isBn ? 'ছবি বড় করে দেখুন' : 'Enlarge portrait photo'}
+                      className="group/img relative block w-full cursor-zoom-in focus:outline-none"
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${CREATOR_NAME} — ${CREATOR_FOUNDER_TITLE}`}
+                        onError={handleImageError}
+                        className="aspect-[4/5] w-full rounded-2xl object-cover object-top transition-transform duration-[400ms] ease-out group-hover:scale-[1.08] active:scale-[1.05]"
+                      />
+                      <span className="font-en pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-slate-900/70 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
+                        <ZoomIn className="h-3.5 w-3.5" />
+                        {isBn ? 'বড় করে দেখুন' : 'Click to Zoom'}
+                      </span>
+                    </button>
                   ) : (
                     <div className="flex aspect-[4/5] w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-teal-50 p-8 text-center dark:from-slate-800 dark:to-slate-900">
                       <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-indigo-600/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
@@ -249,6 +275,48 @@ export default function LandingHero({
           </div>
         </div>
       </div>
+      {/* Enlarged Portrait Modal on Click */}
+      {photoModalOpen && !imgError && (
+        <div
+          onClick={() => setPhotoModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm transition-opacity"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-xl animate-[fadeIn_0.2s_ease-out] overflow-hidden rounded-3xl border border-slate-700/80 bg-white p-3 shadow-2xl dark:bg-slate-900"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                playClickPopSound();
+                setPhotoModalOpen(false);
+              }}
+              aria-label="Close photo"
+              className="absolute top-5 right-5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/75 text-white shadow-md backdrop-blur-sm transition-transform hover:scale-110 hover:bg-slate-900"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <img
+              src={imgSrc}
+              alt={`${CREATOR_NAME} — ${CREATOR_FOUNDER_TITLE}`}
+              className="max-h-[78vh] w-full rounded-2xl object-contain"
+            />
+            <div className="mt-3 flex items-center justify-between px-2 pb-1">
+              <div>
+                <p className="font-en text-base font-extrabold text-slate-900 dark:text-white">
+                  {CREATOR_NAME}
+                </p>
+                <p className="font-en text-xs font-semibold italic text-indigo-600 dark:text-indigo-400">
+                  {CREATOR_FOUNDER_TITLE}
+                </p>
+              </div>
+              <span className="font-en rounded-lg bg-gradient-to-r from-indigo-600 to-teal-600 px-3 py-1 text-xs font-bold text-white">
+                {BRAND_NAME}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

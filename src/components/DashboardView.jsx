@@ -17,7 +17,7 @@ import {
 import { getWeekData } from '../data/curriculum';
 import { formatCooldown } from '../hooks/useAppState';
 import { playClickPopSound } from '../utils/uiSounds';
-import { subscribeCommunityStats } from '../firebase';
+import { subscribeCommunityStats, getCachedCommunityStats } from '../firebase';
 
 export default function DashboardView({
   lang,
@@ -47,16 +47,19 @@ export default function DashboardView({
   const examCooldownMs = getRemainingCooldownMs(weekNumber, 7);
   const examUnlocked = isWeeklyExamUnlocked(weekNumber);
 
-  const [communityStats, setCommunityStats] = useState({
-    totalLearners: 0,
-    leaderboard: [],
+  const [communityStats, setCommunityStats] = useState(() => {
+    const cached = getCachedCommunityStats();
+    return cached || { totalLearners: null, leaderboard: [] };
   });
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
 
   useEffect(() => {
     const unsubscribe = subscribeCommunityStats((stats) => {
-      setCommunityStats(stats);
+      setCommunityStats({
+        totalLearners: stats.totalLearners,
+        leaderboard: stats.leaderboard,
+      });
     });
     return () => unsubscribe();
   }, []);
@@ -220,7 +223,11 @@ export default function DashboardView({
             <Users className="h-5 w-5 text-teal-600 dark:text-teal-400" />
           </div>
           <p className="font-en mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
-            {activeLearnersCount}
+            {activeLearnersCount === null ? (
+              <span className="inline-block h-8 w-12 animate-pulse rounded-lg bg-slate-200 align-middle dark:bg-slate-700" />
+            ) : (
+              activeLearnersCount
+            )}
           </p>
         </div>
 

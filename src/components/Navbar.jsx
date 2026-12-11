@@ -4,6 +4,7 @@ import { playClickPopSound } from '../utils/uiSounds';
 
 export default function Navbar({
   activeView,
+  activeSection = 'hero',
   onNavigateSection,
   theme,
   onToggleTheme,
@@ -42,15 +43,11 @@ export default function Navbar({
           </span>
         </button>
 
-        {/* Center Inner Pill Navigation (each item pops up on hover) */}
-        <nav className="hidden items-center gap-1 rounded-full bg-slate-100/90 p-1 lg:flex dark:bg-slate-800/80">
+        {/* Center Inner Pill Navigation (active tab pops up to 1.5x cleanly) */}
+        <nav className="hidden items-center gap-2 rounded-full bg-slate-100/90 px-2.5 py-1.5 lg:flex dark:bg-slate-800/80">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive =
-              (activeView === 'home' && item.id === 'hero') ||
-              (activeView === 'study' && item.id === 'dashboard') ||
-              (activeView === 'drill' && item.id === 'dashboard') ||
-              (activeView === 'exam' && item.id === 'dashboard');
+            const isActive = activeSection === item.id;
 
             return (
               <button
@@ -59,14 +56,14 @@ export default function Navbar({
                   playClickPopSound();
                   onNavigateSection(item.id);
                 }}
-                className={`${isBn ? 'font-bn' : 'font-en'} flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ease-out hover:scale-105 hover:bg-white hover:text-indigo-600 hover:shadow-xs dark:hover:bg-slate-700 dark:hover:text-indigo-300 ${
+                className={`${isBn ? 'font-bn' : 'font-en'} flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-300 ease-out ${
                   isActive
-                    ? 'bg-white text-indigo-700 shadow-xs dark:bg-slate-700 dark:text-indigo-300'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'z-10 mx-4 scale-150 bg-white text-indigo-700 shadow-md ring-1 ring-indigo-200/80 dark:bg-slate-700 dark:text-indigo-200 dark:ring-indigo-500/40'
+                    : 'scale-100 text-slate-600 hover:scale-110 hover:bg-white/80 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-700/80 dark:hover:text-indigo-300'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{isBn ? item.labelBn : item.labelEn}</span>
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="whitespace-nowrap">{isBn ? item.labelBn : item.labelEn}</span>
               </button>
             );
           })}
@@ -162,6 +159,31 @@ export default function Navbar({
           )}
         </div>
       </header>
+
+      {/* Mobile/Tablet Compact Pill Strip */}
+      <nav className="mx-auto mt-2 flex max-w-md items-center justify-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-2.5 py-1.5 shadow-md backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeSection === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => {
+                playClickPopSound();
+                onNavigateSection(item.id);
+              }}
+              className={`${isBn ? 'font-bn' : 'font-en'} flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all duration-300 ease-out ${
+                isActive
+                  ? 'z-10 mx-1.5 scale-125 bg-indigo-600 text-white shadow-sm'
+                  : 'scale-100 text-slate-600 hover:text-indigo-600 dark:text-slate-300'
+              }`}
+            >
+              <Icon className="h-3 w-3 shrink-0" />
+              <span className="whitespace-nowrap">{isBn ? item.labelBn : item.labelEn}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }
