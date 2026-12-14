@@ -9,6 +9,7 @@ import WeeklyExam from './components/WeeklyExam';
 import AboutCreator from './components/AboutCreator';
 import Footer from './components/Footer';
 import SupportModal from './components/SupportModal';
+import SignInModal from './components/SignInModal';
 import { getWeekData } from './data/curriculum';
 import { useAppState } from './hooks/useAppState';
 
@@ -38,6 +39,8 @@ export default function App() {
   const [activeWeekNumber, setActiveWeekNumber] = useState(1);
   const [activeDayNumber, setActiveDayNumber] = useState(1);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [signInModalOpen, setSignInModalOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
   const scrollLockUntilRef = useRef(0);
 
   useEffect(() => {
@@ -82,9 +85,39 @@ export default function App() {
   };
 
   const handleOpenDay = (dayNumber) => {
+    if (!user) {
+      setPendingAction({ type: 'day', dayNumber });
+      setSignInModalOpen(true);
+      return;
+    }
     setActiveDayNumber(dayNumber);
     setActiveView('study');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenWeeklyExam = () => {
+    if (!user) {
+      setPendingAction({ type: 'exam' });
+      setSignInModalOpen(true);
+      return;
+    }
+    setActiveView('exam');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleModalSignIn = async () => {
+    const loggedInUser = await handleGoogleSignIn();
+    if (!loggedInUser) return;
+    setSignInModalOpen(false);
+    if (pendingAction?.type === 'day') {
+      setActiveDayNumber(pendingAction.dayNumber);
+      setActiveView('study');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (pendingAction?.type === 'exam') {
+      setActiveView('exam');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    setPendingAction(null);
   };
 
   return (
@@ -120,6 +153,7 @@ export default function App() {
                 lang={lang}
                 onSetLang={setLang}
                 user={user}
+                onSignIn={handleGoogleSignIn}
                 onUpdateDisplayName={updateDisplayName}
                 weekNumber={activeWeekNumber}
                 onChangeWeek={setActiveWeekNumber}
@@ -129,10 +163,7 @@ export default function App() {
                 isWeeklyExamUnlocked={isWeeklyExamUnlocked}
                 getRemainingCooldownMs={getRemainingCooldownMs}
                 onSelectDay={handleOpenDay}
-                onSelectWeeklyExam={() => {
-                  setActiveView('exam');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onSelectWeeklyExam={handleOpenWeeklyExam}
                 onViewRoadmap={() => scrollToSection('roadmap')}
               />
             </div>
@@ -198,6 +229,27 @@ export default function App() {
         isOpen={supportOpen}
         onClose={() => setSupportOpen(false)}
         lang={lang}
+      />
+
+      <SignInModal
+        isOpen={signInModalOpen}
+        onClose={() => {
+          setSignInModalOpen(false);
+          setPendingAction(null);
+        }}
+        onSignIn={handleModalSignIn}
+        lang={lang}
+        pendingLabel={
+          pendingAction?.type === 'exam'
+            ? lang === 'bn'
+              ? `সপ্তাহ ${activeWeekNumber} — সাপ্তাহিক পরীক্ষা`
+              : `Week ${activeWeekNumber} — Weekly Exam`
+            : pendingAction?.type === 'day'
+              ? lang === 'bn'
+                ? `সপ্তাহ ${activeWeekNumber} • দিন ${pendingAction.dayNumber} ক্লাস`
+                : `Week ${activeWeekNumber} • Day ${pendingAction.dayNumber} Class`
+              : ''
+        }
       />
     </div>
   );

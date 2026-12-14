@@ -13,6 +13,7 @@ import {
   Pencil,
   Check,
   X,
+  LogIn,
 } from 'lucide-react';
 import { getWeekData } from '../data/curriculum';
 import { formatCooldown } from '../hooks/useAppState';
@@ -23,6 +24,7 @@ export default function DashboardView({
   lang,
   onSetLang,
   user,
+  onSignIn,
   onUpdateDisplayName,
   weekNumber = 1,
   onChangeWeek,
@@ -64,7 +66,14 @@ export default function DashboardView({
     return () => unsubscribe();
   }, []);
 
-  const activeLearnersCount = communityStats.totalLearners;
+  const activeLearnersCount =
+    communityStats.totalLearners === null
+      ? user
+        ? 1
+        : null
+      : user
+        ? Math.max(1, communityStats.totalLearners)
+        : communityStats.totalLearners;
   const leaderboard = communityStats.leaderboard.map((entry) => ({
     ...entry,
     isCurrentUser: Boolean(user?.uid && entry.uid === user.uid),
@@ -105,8 +114,20 @@ export default function DashboardView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Editable Display Name for Signed-In Users */}
-          {user && (
+          {/* Sign In Pill or Editable Display Name for Signed-In Users */}
+          {!user ? (
+            <button
+              type="button"
+              onClick={() => {
+                playClickPopSound();
+                onSignIn();
+              }}
+              className={`${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-transform hover:scale-105 hover:bg-indigo-700`}
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              <span>{isBn ? 'Google দিয়ে সাইন ইন' : 'Sign In with Google'}</span>
+            </button>
+          ) : (
             editingName ? (
               <form onSubmit={handleSaveName} className="flex items-center gap-1.5">
                 <input

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   signInWithGoogle,
+  checkRedirectSignInResult,
   signOutUser,
   syncProgressToFirestore,
   loadUserProfileFromFirestore,
@@ -77,6 +78,7 @@ export function useAppState() {
   // Listen to real Firebase Auth state when configured
   useEffect(() => {
     if (!isFirebaseConfigured) return;
+    checkRedirectSignInResult();
     const unsubscribe = subscribeToAuthChanges(async (authUser) => {
       if (!authUser) {
         setUser(null);
@@ -91,11 +93,14 @@ export function useAppState() {
       setUser(mergedUser);
 
       if (profile?.progress) {
-        setProgress((prev) => ({
+        const mergedProgress = {
           ...DEFAULT_PROGRESS,
-          ...prev,
+          ...progress,
           ...profile.progress,
-        }));
+        };
+        setProgress(mergedProgress);
+        // Ensure user doc stays synced & counted in Firestore
+        await syncProgressToFirestore(authUser.uid, mergedProgress, mergedUser);
       } else {
         // First time this user signs in: register their doc in Firestore immediately
         await syncProgressToFirestore(authUser.uid, progress, mergedUser);
@@ -128,6 +133,7 @@ export function useAppState() {
 
   const handleGoogleSignIn = useCallback(async () => {
     const loggedInUser = await signInWithGoogle();
+    if (!loggedInUser) return null;
     if (loggedInUser?.uid && isFirebaseConfigured) {
       const profile = await loadUserProfileFromFirestore(loggedInUser.uid);
       const mergedUser = {
@@ -135,15 +141,13 @@ export function useAppState() {
         displayName: profile?.displayName || loggedInUser.displayName,
       };
       setUser(mergedUser);
+      const mergedProgress = profile?.progress
+        ? { ...DEFAULT_PROGRESS, ...progress, ...profile.progress }
+        : progress;
       if (profile?.progress) {
-        setProgress((prev) => ({
-          ...DEFAULT_PROGRESS,
-          ...prev,
-          ...profile.progress,
-        }));
-      } else {
-        await syncProgressToFirestore(loggedInUser.uid, progress, mergedUser);
+        setProgress(mergedProgress);
       }
+      await syncProgressToFirestore(loggedInUser.uid, mergedProgress, mergedUser);
       return mergedUser;
     }
     setUser(loggedInUser);

@@ -3,6 +3,8 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   onAuthStateChanged,
 } from 'firebase/auth';
@@ -64,15 +66,27 @@ export function subscribeToAuthChanges(callback) {
 
 export async function signInWithGoogle() {
   if (auth && googleProvider) {
-    const result = await signInWithPopup(auth, googleProvider);
-    const u = result.user;
-    return {
-      uid: u.uid,
-      displayName: u.displayName || 'Mahir Speak Learner',
-      email: u.email,
-      photoURL: u.photoURL,
-      provider: 'google',
-    };
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const u = result.user;
+      return {
+        uid: u.uid,
+        displayName: u.displayName || 'Mahir Speak Learner',
+        email: u.email,
+        photoURL: u.photoURL,
+        provider: 'google',
+      };
+    } catch (err) {
+      // On mobile in-app browsers or popup blockers, fall back to redirect
+      if (
+        err?.code === 'auth/popup-blocked' ||
+        err?.code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        await signInWithRedirect(auth, googleProvider);
+        return null;
+      }
+      throw err;
+    }
   }
 
   return {
@@ -82,6 +96,24 @@ export async function signInWithGoogle() {
     photoURL: null,
     provider: 'local-preview',
   };
+}
+
+export async function checkRedirectSignInResult() {
+  if (!auth) return null;
+  try {
+    const result = await getRedirectResult(auth);
+    if (!result?.user) return null;
+    const u = result.user;
+    return {
+      uid: u.uid,
+      displayName: u.displayName || 'Mahir Speak Learner',
+      email: u.email,
+      photoURL: u.photoURL,
+      provider: 'google',
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function signOutUser() {

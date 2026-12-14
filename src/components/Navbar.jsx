@@ -1,4 +1,4 @@
-import { BookOpen, Map, Moon, Sun, LogOut, Sparkles, Heart, Home, User } from 'lucide-react';
+import { BookOpen, Map, Moon, Sun, LogOut, Sparkles, Heart, Home, User, LogIn } from 'lucide-react';
 import { BRAND_NAME } from '../config';
 import { playClickPopSound } from '../utils/uiSounds';
 
@@ -152,8 +152,9 @@ export default function Navbar({
                 playClickPopSound();
                 onSignIn();
               }}
-              className="font-en hidden items-center gap-1.5 rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-transform duration-200 hover:scale-105 hover:bg-indigo-700 sm:flex"
+              className={`${isBn ? 'font-bn' : 'font-en'} inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-transform duration-200 hover:scale-105 hover:bg-indigo-700 sm:px-3.5 sm:text-xs`}
             >
+              <LogIn className="h-3.5 w-3.5" />
               <span>{isBn ? 'লগইন' : 'Sign In'}</span>
             </button>
           )}
