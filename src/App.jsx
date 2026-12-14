@@ -133,6 +133,7 @@ export default function App() {
         user={user}
         onSignIn={handleGoogleSignIn}
         onSignOut={handleSignOut}
+        onUpdateDisplayName={updateDisplayName}
         onOpenSupport={() => setSupportOpen(true)}
       />
 
