@@ -14,6 +14,7 @@ import {
 import { validateDrillAnswer } from '../utils/drillGenerator';
 import { speakEnglish } from '../utils/speech';
 import { playClickPopSound } from '../utils/uiSounds';
+import VoiceMicButton from './VoiceMicButton';
 
 const PART_DURATION_SECONDS = 15 * 60; // 15 minutes per part (Total 30 minutes)
 
@@ -51,10 +52,23 @@ function buildPart1VocabQuestions(days) {
   ];
 }
 
+function normalizeForSentenceMatch(str) {
+  return str
+    .normalize('NFC')
+    .toLowerCase()
+    .trim()
+    .replace(/ী/g, 'ি')
+    .replace(/ূ/g, 'ু')
+    .replace(/[শষ]/g, 'স')
+    .replace(/ণ/g, 'ন')
+    .replace(/[ড়ঢ়]/g, 'র')
+    .replace(/ৎ/g, 'ত');
+}
+
 function checkSentenceKeywordMatch(userAnswer, keywords) {
   if (!userAnswer || !userAnswer.trim()) return false;
-  const normalized = userAnswer.normalize('NFC').toLowerCase().trim();
-  return keywords.some((kw) => normalized.includes(kw.normalize('NFC').toLowerCase()));
+  const normalized = normalizeForSentenceMatch(userAnswer);
+  return keywords.some((kw) => normalized.includes(normalizeForSentenceMatch(kw)));
 }
 
 export default function WeeklyExam({
@@ -484,21 +498,30 @@ export default function WeeklyExam({
                   {q.prompt}
                 </p>
 
-                <input
-                  type="text"
-                  value={part1Answers[q.id] || ''}
-                  onChange={(e) =>
-                    setPart1Answers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                  }
-                  placeholder={
-                    isEnToBn
-                      ? isBn
-                        ? 'বাংলা অর্থ লিখো (ঐচ্ছিক)...'
-                        : 'Type Bangla meaning (optional)...'
-                      : 'Type English word (optional)...'
-                  }
-                  className={`${isEnToBn ? 'font-bn' : 'font-en'} w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white`}
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={part1Answers[q.id] || ''}
+                    onChange={(e) =>
+                      setPart1Answers((prev) => ({ ...prev, [q.id]: e.target.value }))
+                    }
+                    placeholder={
+                      isEnToBn
+                        ? isBn
+                          ? 'বাংলা অর্থ লিখো বা মাইকে বলো...'
+                          : 'Type or speak Bangla meaning...'
+                        : 'Type or speak English word...'
+                    }
+                    className={`${isEnToBn ? 'font-bn' : 'font-en'} w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white`}
+                  />
+                  <VoiceMicButton
+                    expectedLang={isEnToBn ? 'bn' : 'en'}
+                    uiLang={lang}
+                    onTranscript={(spoken) =>
+                      setPart1Answers((prev) => ({ ...prev, [q.id]: spoken }))
+                    }
+                  />
+                </div>
               </div>
             );
           })}
@@ -551,21 +574,30 @@ export default function WeeklyExam({
                   {isEnToBn ? q.promptEn : q.promptBn}
                 </p>
 
-                <input
-                  type="text"
-                  value={part2Answers[q.id] || ''}
-                  onChange={(e) =>
-                    setPart2Answers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                  }
-                  placeholder={
-                    isEnToBn
-                      ? isBn
-                        ? 'বাংলা অনুবাদ লিখো (ঐচ্ছিক)...'
-                        : 'Write Bangla translation (optional)...'
-                      : 'Write English translation (optional)...'
-                  }
-                  className={`${isEnToBn ? 'font-bn' : 'font-en'} w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white`}
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={part2Answers[q.id] || ''}
+                    onChange={(e) =>
+                      setPart2Answers((prev) => ({ ...prev, [q.id]: e.target.value }))
+                    }
+                    placeholder={
+                      isEnToBn
+                        ? isBn
+                          ? 'বাংলা অনুবাদ লিখো বা মাইকে বলো...'
+                          : 'Write or speak Bangla translation...'
+                        : 'Write or speak English translation...'
+                    }
+                    className={`${isEnToBn ? 'font-bn' : 'font-en'} w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white`}
+                  />
+                  <VoiceMicButton
+                    expectedLang={isEnToBn ? 'bn' : 'en'}
+                    uiLang={lang}
+                    onTranscript={(spoken) =>
+                      setPart2Answers((prev) => ({ ...prev, [q.id]: spoken }))
+                    }
+                  />
+                </div>
               </div>
             );
           })}

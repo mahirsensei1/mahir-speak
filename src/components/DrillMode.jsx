@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { generateFiftyQuestions, validateDrillAnswer } from '../utils/drillGenerator';
 import { speakEnglish } from '../utils/speech';
+import VoiceMicButton from './VoiceMicButton';
 
 export default function DrillMode({
   lang,
@@ -224,27 +225,35 @@ export default function DrillMode({
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputValue}
-            disabled={Boolean(feedback)}
-            onChange={(e) => setInputValue(e.target.value)}
-            placeholder={
-              isBnToEn
-                ? 'Type the English word...'
-                : isBn
-                  ? 'যেকোনো একটি সঠিক বাংলা অর্থ লিখো...'
-                  : 'Type a matching Bangla meaning...'
-            }
-            className={`w-full rounded-xl border-2 px-4 py-3.5 text-base font-semibold transition-colors focus:outline-none ${
-              feedback
-                ? feedback.isCorrect
-                  ? 'border-emerald-500 bg-emerald-50/50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
-                  : 'border-rose-500 bg-rose-50/50 text-rose-900 dark:bg-rose-950/30 dark:text-rose-200'
-                : 'border-slate-200 bg-slate-50 text-slate-900 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-400'
-            } ${isBnToEn ? 'font-en' : 'font-bn'}`}
-          />
+          <div className="relative flex items-center gap-2">
+            <input
+              ref={inputRef}
+              type="text"
+              value={inputValue}
+              disabled={Boolean(feedback)}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder={
+                isBnToEn
+                  ? 'Type or speak the English word...'
+                  : isBn
+                    ? 'লিখো বা মাইকে বাংলা অর্থ বলো...'
+                    : 'Type or speak a Bangla meaning...'
+              }
+              className={`w-full rounded-xl border-2 px-4 py-3.5 text-base font-semibold transition-colors focus:outline-none ${
+                feedback
+                  ? feedback.isCorrect
+                    ? 'border-emerald-500 bg-emerald-50/50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
+                    : 'border-rose-500 bg-rose-50/50 text-rose-900 dark:bg-rose-950/30 dark:text-rose-200'
+                  : 'border-slate-200 bg-slate-50 text-slate-900 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-indigo-400'
+              } ${isBnToEn ? 'font-en' : 'font-bn'}`}
+            />
+            <VoiceMicButton
+              expectedLang={isBnToEn ? 'en' : 'bn'}
+              uiLang={lang}
+              disabled={Boolean(feedback)}
+              onTranscript={(spoken) => setInputValue(spoken)}
+            />
+          </div>
 
           {/* Instant Feedback */}
           {feedback && (
