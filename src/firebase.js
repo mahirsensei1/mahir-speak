@@ -9,7 +9,7 @@ import {
   onAuthStateChanged,
 } from 'firebase/auth';
 import {
-  getFirestore,
+  initializeFirestore,
   doc,
   getDoc,
   setDoc,
@@ -43,7 +43,7 @@ let googleProvider = null;
 if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
-  db = getFirestore(app);
+  db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
   googleProvider = new GoogleAuthProvider();
 }
 
@@ -123,11 +123,18 @@ export async function signOutUser() {
   return true;
 }
 
+function withTimeout(promise, ms = 3500) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('FIRESTORE_TIMEOUT')), ms)),
+  ]);
+}
+
 export async function loadUserProfileFromFirestore(uid) {
   if (!db || !uid || uid === 'local-demo-user') return null;
   try {
     const userRef = doc(db, 'users', uid);
-    const snap = await getDoc(userRef);
+    const snap = await withTimeout(getDoc(userRef), 3500);
     if (!snap.exists()) return null;
     const data = snap.data();
     return {
@@ -151,17 +158,20 @@ export async function syncProgressToFirestore(uid, progressData, userProfile = {
 
   try {
     const userRef = doc(db, 'users', uid);
-    await setDoc(
-      userRef,
-      {
-        uid,
-        displayName: userProfile.displayName || 'Learner',
-        wordsLearned,
-        weeklyExamScore,
-        progress: progressData,
-        updatedAt: Date.now(),
-      },
-      { merge: true }
+    await withTimeout(
+      setDoc(
+        userRef,
+        {
+          uid,
+          displayName: userProfile.displayName || 'Learner',
+          wordsLearned,
+          weeklyExamScore,
+          progress: progressData,
+          updatedAt: Date.now(),
+        },
+        { merge: true }
+      ),
+      4000
     );
     return { synced: true, uid, timestamp: Date.now() };
   } catch {
@@ -174,7 +184,10 @@ export async function updateCustomDisplayName(uid, newName) {
   if (!db || !uid || uid === 'local-demo-user' || !cleanName) return false;
   try {
     const userRef = doc(db, 'users', uid);
-    await setDoc(userRef, { displayName: cleanName, updatedAt: Date.now() }, { merge: true });
+    await withTimeout(
+      setDoc(userRef, { displayName: cleanName, updatedAt: Date.now() }, { merge: true }),
+      4000
+    );
     return true;
   } catch {
     return false;

@@ -15,7 +15,26 @@ const STORAGE_KEYS = {
   USER: 'fp_user',
   PROGRESS: 'fp_progress',
   LANG: 'ms_lang',
+  CUSTOM_NAME_PREFIX: 'ms_custom_name_',
 };
+
+function getSavedCustomName(uid) {
+  if (!uid) return null;
+  try {
+    return localStorage.getItem(`${STORAGE_KEYS.CUSTOM_NAME_PREFIX}${uid}`) || null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCustomNameLocally(uid, name) {
+  if (!uid || !name) return;
+  try {
+    localStorage.setItem(`${STORAGE_KEYS.CUSTOM_NAME_PREFIX}${uid}`, name);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
@@ -79,32 +98,42 @@ export function useAppState() {
   useEffect(() => {
     if (!isFirebaseConfigured) return;
     checkRedirectSignInResult();
-    const unsubscribe = subscribeToAuthChanges(async (authUser) => {
+    const unsubscribe = subscribeToAuthChanges((authUser) => {
       if (!authUser) {
         setUser(null);
         return;
       }
 
-      const profile = await loadUserProfileFromFirestore(authUser.uid);
-      const mergedUser = {
+      // Immediately show user with saved local custom name (0ms delay)
+      const localCustomName = getSavedCustomName(authUser.uid);
+      const immediateUser = {
         ...authUser,
-        displayName: profile?.displayName || authUser.displayName,
+        displayName: localCustomName || authUser.displayName,
       };
-      setUser(mergedUser);
+      setUser(immediateUser);
 
-      if (profile?.progress) {
-        const mergedProgress = {
-          ...DEFAULT_PROGRESS,
-          ...progress,
-          ...profile.progress,
-        };
-        setProgress(mergedProgress);
-        // Ensure user doc stays synced & counted in Firestore
-        await syncProgressToFirestore(authUser.uid, mergedProgress, mergedUser);
-      } else {
-        // First time this user signs in: register their doc in Firestore immediately
-        await syncProgressToFirestore(authUser.uid, progress, mergedUser);
-      }
+      // Sync with Firestore in the background without blocking UI
+      void (async () => {
+        const profile = await loadUserProfileFromFirestore(authUser.uid);
+        const resolvedName = profile?.displayName || localCustomName || authUser.displayName;
+        if (resolvedName && resolvedName !== authUser.displayName) {
+          saveCustomNameLocally(authUser.uid, resolvedName);
+        }
+        const mergedUser = { ...authUser, displayName: resolvedName };
+        setUser(mergedUser);
+
+        if (profile?.progress) {
+          const mergedProgress = {
+            ...DEFAULT_PROGRESS,
+            ...progress,
+            ...profile.progress,
+          };
+          setProgress(mergedProgress);
+          await syncProgressToFirestore(authUser.uid, mergedProgress, mergedUser);
+        } else {
+          await syncProgressToFirestore(authUser.uid, progress, mergedUser);
+        }
+      })();
     });
     return () => unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,33 +163,45 @@ export function useAppState() {
   const handleGoogleSignIn = useCallback(async () => {
     const loggedInUser = await signInWithGoogle();
     if (!loggedInUser) return null;
+
+    // Immediately set user with saved custom name so login finishes in 0ms
+    const localCustomName = getSavedCustomName(loggedInUser.uid);
+    const immediateUser = {
+      ...loggedInUser,
+      displayName: localCustomName || loggedInUser.displayName,
+    };
+    setUser(immediateUser);
+
     if (loggedInUser?.uid && isFirebaseConfigured) {
-      const profile = await loadUserProfileFromFirestore(loggedInUser.uid);
-      const mergedUser = {
-        ...loggedInUser,
-        displayName: profile?.displayName || loggedInUser.displayName,
-      };
-      setUser(mergedUser);
-      const mergedProgress = profile?.progress
-        ? { ...DEFAULT_PROGRESS, ...progress, ...profile.progress }
-        : progress;
-      if (profile?.progress) {
-        setProgress(mergedProgress);
-      }
-      await syncProgressToFirestore(loggedInUser.uid, mergedProgress, mergedUser);
-      return mergedUser;
+      // Background sync with Firestore (never blocks login modal for 2 minutes)
+      void (async () => {
+        const profile = await loadUserProfileFromFirestore(loggedInUser.uid);
+        const resolvedName = profile?.displayName || localCustomName || loggedInUser.displayName;
+        if (resolvedName && resolvedName !== loggedInUser.displayName) {
+          saveCustomNameLocally(loggedInUser.uid, resolvedName);
+        }
+        const mergedUser = { ...loggedInUser, displayName: resolvedName };
+        setUser(mergedUser);
+        const mergedProgress = profile?.progress
+          ? { ...DEFAULT_PROGRESS, ...progress, ...profile.progress }
+          : progress;
+        if (profile?.progress) {
+          setProgress(mergedProgress);
+        }
+        await syncProgressToFirestore(loggedInUser.uid, mergedProgress, mergedUser);
+      })();
     }
-    setUser(loggedInUser);
-    return loggedInUser;
+    return immediateUser;
   }, [progress]);
 
   const updateDisplayName = useCallback(
     async (newName) => {
       const trimmed = (newName || '').trim();
       if (!trimmed || !user) return false;
+      saveCustomNameLocally(user.uid, trimmed);
       setUser((prev) => (prev ? { ...prev, displayName: trimmed } : prev));
       if (user.uid && isFirebaseConfigured) {
-        await updateCustomDisplayName(user.uid, trimmed);
+        void updateCustomDisplayName(user.uid, trimmed);
       }
       return true;
     },
